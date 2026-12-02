@@ -21,7 +21,7 @@ check_deck.py 를 그대로 쓸 수 없다. 저쪽은 1920x1080 고정 지면과
        테두리 1px 와 미디어 질의 분기점은 예외다
     5. 장마다 data-notes 가 있는가 — 발표자 노트 없는 장은 대본 창이 빈다
     6~10. 지면 크롬 — 머리띠 · 꼬리띠 · 쪽번호 · 머리띠 브랜드 마크 · 워터마크가 장마다 있는가
-   11. 마크 배경 짝 — data-on 이 마크가 앉는 면과 맞는가 (A 머리띠 마크는 지면과 반대 · C · H 는 같음 · H 표지 · 마무리는 패널 위)
+   11. 마크 배경 짝 — data-on 이 마크가 앉는 면과 맞는가 (A 머리띠 마크는 지면과 반대 · C · H 는 같음 · H 표지는 패널 위)
    12. 브랜드 자리 — 산출물에 「COMPANY NAME」이 남지 않았는가 (assets/ 견본만 예외)
    13. 출처 칩 — .bl-ev 의 키(쉼표로 여럿)가 #bl-evidence 근거에 있고 근거마다 제목·등급·출처가
        있는가. 캡처(imgs)·하이라이트 상자(hl)·원문(doc)이 가리키는 것도 실제로 있는가
@@ -179,9 +179,11 @@ INK_PROBE = r"""() => {
       if (p.classList && (p.classList.contains('bl-sl--panel') || p.classList.contains('bl-sl--panel-l')) &&
           getComputedStyle(p, '::before').backgroundImage !== 'none') {
         const t = (cy - pr.top) / pr.height, w = pr.width;
+        // 목차(.bl-sl--agenda)는 같은 기울기의 좁은 왼쪽 패널 — 위 36%
+        const lw = p.classList.contains('bl-sl--agenda') ? 0.36 : 0.492;
         const inPanel = p.classList.contains('bl-sl--panel')
           ? cx >= pr.left + w * (0.508 + 0.16875 * (1 - t))
-          : cx <= pr.left + w * (0.492 - 0.16875 * t);
+          : cx <= pr.left + w * (lw - 0.16875 * t);
         if (inPanel) return;
       }
       if (ps.backgroundImage && ps.backgroundImage !== 'none') return;
@@ -782,7 +784,7 @@ def check_chrome(html, rep):
     miss_hd, miss_rf, miss_pg, miss_mark, miss_wm, wrong = [], [], [], [], [], []
     for n, (tag, body) in enumerate(sl, 1):
         dark = "bl-sl--dark" in tag
-        # H — 오른쪽 사선 패널 장(표지 · 마무리)은 마크 · 워터마크가 짙은 패널 위에 앉는다
+        # H — 오른쪽 사선 패널 장(표지)은 마크 · 워터마크가 짙은 패널 위에 앉는다
         if style_h and re.search(r'\bbl-sl--panel(?![\w-])', tag):
             dark = True
         if not re.search(r'class="[^"]*\bbl-hd\b', body):       miss_hd.append(n)
@@ -823,7 +825,7 @@ def check_chrome(html, rep):
     verdict("워터마크", miss_wm)
 
     if wrong:
-        rep.f(f"마크 배경 짝 어긋남 {len(wrong)}건 — " + ("띠 색은 지면과 반대다" if inverts else "C · H 스타일은 띠가 지면색이다 · H 의 표지 · 마무리는 패널 위"))
+        rep.f(f"마크 배경 짝 어긋남 {len(wrong)}건 — " + ("띠 색은 지면과 반대다" if inverts else "C · H 스타일은 띠가 지면색이다 · H 의 표지는 패널 위"))
         for w in wrong[:6]:
             print(f"        {w}")
     else:

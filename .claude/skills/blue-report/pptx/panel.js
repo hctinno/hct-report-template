@@ -57,14 +57,15 @@ function deepAt(x, y, box, cx, cy, cx2, cy2) {
   return c.map((v, i) => v * (1 - a1) + CI[i] * a1);
 }
 
-/** 사선 패널 — side 'r' (표지 · 마무리) · 'l' (간지 · 부록 간지). 밝은 부분은 투명, 패널 옆 실선 포함 */
+/** 사선 패널 — side 'r' (표지) · 'l' (간지 · 부록 간지) · 'a' (목차 — 위 36% 좁은 왼쪽). 밝은 부분은 투명, 패널 옆 실선 포함 */
 function panel(side) {
   const buf = Buffer.alloc(W * H * 4);
   const slope = K * H;                                   // 324px
   const R = side === 'r';
-  const box = R ? [0.508 * W, 0, W - 0.508 * W, H] : [0, 0, 0.492 * W, H];
-  const [cx, cy, cx2, cy2] = R ? [0.72, 0.62, 0.84, 0.44] : [0.28, 0.62, 0.40, 0.44];
-  const hairTop = R ? 0.6435 * W : 0.5245 * W;           // 패널 옆 실선 — 같은 기울기
+  const LW = side === 'a' ? 0.36 : 0.492;
+  const box = R ? [0.508 * W, 0, W - 0.508 * W, H] : [0, 0, LW * W, H];
+  const [cx, cy, cx2, cy2] = R ? [0.72, 0.62, 0.84, 0.44] : side === 'a' ? [0.40, 0.62, 0.56, 0.44] : [0.28, 0.62, 0.40, 0.44];
+  const hairTop = R ? 0.6435 * W : (LW + 0.0325) * W;    // 패널 옆 실선 — 같은 기울기
   for (let y = 0; y < H; y++) {
     const t = y / H;
     // 패널 경계(이 행의 x) — 오른쪽 패널은 경계 오른쪽이, 왼쪽 패널은 경계 왼쪽이 패널이다
@@ -107,9 +108,10 @@ function tab(w = 560, h = 92) {
 /** 그림 셋을 폴더에 쓰고 경로를 돌려준다. 토큰이 바뀌었을 수 있으니 매번 새로 그린다(1초 안쪽) */
 function writePanels(dir) {
   fs.mkdirSync(dir, { recursive: true });
-  const out = { r: path.join(dir, 'h-panel-r.png'), l: path.join(dir, 'h-panel-l.png'), tab: path.join(dir, 'h-tab.png') };
+  const out = { r: path.join(dir, 'h-panel-r.png'), l: path.join(dir, 'h-panel-l.png'), a: path.join(dir, 'h-panel-a.png'), tab: path.join(dir, 'h-tab.png') };
   fs.writeFileSync(out.r, panel('r'));
   fs.writeFileSync(out.l, panel('l'));
+  fs.writeFileSync(out.a, panel('a'));
   fs.writeFileSync(out.tab, tab());
   return out;
 }

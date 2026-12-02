@@ -41,7 +41,7 @@ const MIN_PT = 12;                              // 24px
 /* ── 레이아웃 이름. PowerPoint 「새 슬라이드」 목록에 이 이름으로 뜬다 ── */
 const LAYOUT = {
   cover: 'HCT 표지', section: 'HCT 장 간지', titleOnly: 'HCT 제목만',
-  titleBody: 'HCT 제목 · 본문', twoCol: 'HCT 2단 비교', closing: 'HCT 마무리',
+  titleBody: 'HCT 제목 · 본문', twoCol: 'HCT 2단 비교', closing: 'HCT 마무리', agenda: 'HCT 보고 순서',
 };
 
 function args() {
@@ -167,7 +167,7 @@ function defineLayoutsH(pres, brand, opts) {
   const BODY_Y = PAD.top + 200, BODY_H = FOOT_Y - 64 - BODY_Y;
   const LEFT_W = 880;   // 패널 왼쪽 글 폭 — 패널이 아래로 50.8% 까지 내려온다
 
-  // 표지 · 마무리 — 같은 오른쪽 패널. 글은 밝은 지면 왼쪽
+  // 표지 — 오른쪽 패널. 글은 밝은 지면 왼쪽(마무리는 아래 — 패널 없이 가운데)
   pres.defineSlideMaster({
     title: LAYOUT.cover, background: { color: C.card },
     objects: [
@@ -205,12 +205,29 @@ function defineLayoutsH(pres, brand, opts) {
       ph('right', 'body', { x: X(PAD.side + colW + 48 + 36), y: X(BODY_Y + 100), w: X(colW - 72), h: X(BODY_H - 120), fontSize: 15, color: Cs.text1 }),
     ],
   });
+  // 보고 순서 — 좁은 왼쪽 패널(위 36%)에 제목 · 장 이름 줄, 오른쪽 목록은 from_deck.js 가 그린다(HTML 「H」 목차와 같다)
   pres.defineSlideMaster({
-    title: LAYOUT.closing, background: { color: C.card },
+    title: LAYOUT.agenda, background: { color: C.card }, slideNumber,
     objects: [
-      full(P.r), ...wm(true), mark(true),
-      ph('title', 'title', { x: X(PAD.side), y: X(260), w: X(LEFT_W), h: X(300), fontSize: 40, bold: false, color: Cs.text1, align: 'left', valign: 'bottom' }),
-      ph('contact', 'body', { x: X(PAD.side), y: X(590), w: X(LEFT_W), h: X(60), fontSize: 14, color: C.text2Hi, valign: 'middle' }),
+      full(P.a), ...wm(false), mark(false),
+      { text: { text: brand.company, options: { x: X(PAD.side), y: X(FOOT_Y), w: X(600), h: X(34), fontSize: MIN_PT, color: C.onCover2, margin: 0, valign: 'middle' } } },
+      ph('title', 'title', { x: X(PAD.side), y: X(330), w: X(470), h: X(130), fontSize: 36, bold: false, color: Cs.background1, align: 'left', valign: 'bottom' }),
+      ph('lede', 'body', { x: X(PAD.side), y: X(480), w: X(420), h: X(200), fontSize: 14, bold: true, color: C.onCover2, valign: 'top' }),
+    ],
+  });
+  // 마무리 — 밝은 지면 가운데 메시지 · 두 줄 선(HTML 「H」 마무리와 같다). 패널 없음
+  const RW = 256;
+  pres.defineSlideMaster({
+    title: LAYOUT.closing, background: { color: C.card }, slideNumber,
+    objects: [
+      { image: { path: P.tab, x: 0, y: 0, w: X(TAB.w), h: X(TAB.h) } },
+      { line: { x: X(TAB.w - 20), y: X(TAB.h), w: X(W - TAB.w + 20), h: 0, line: { color: C.lineHi, width: 0.75 } } },
+      ...wm(false), mark(false), foot,
+      ph('eyebrow', 'body', { x: X(PAD.side), y: X(0), w: X(TAB.w - PAD.side - 40), h: X(TAB.h), fontSize: 13, bold: true, color: C.onDark, valign: 'middle' }),
+      ph('title', 'title', { x: X(PAD.side + 120), y: X(250), w: X(CW - 240), h: X(240), fontSize: 40, bold: false, color: Cs.text1, align: 'center', valign: 'bottom' }),
+      { rect: { x: X((W - RW) / 2), y: X(516), w: X(RW), h: X(5.4), fill: { color: C.deep } } },
+      { rect: { x: X((W - RW) / 2), y: X(523.6), w: X(RW), h: X(2.2), fill: { color: C.cobalt } } },
+      ph('contact', 'body', { x: X(PAD.side + 120), y: X(548), w: X(CW - 240), h: X(110), fontSize: 14, color: C.text2Hi, align: 'center', valign: 'top' }),
     ],
   });
   return { colW, BODY_Y, BODY_H, style: 'h', LEFT_W };

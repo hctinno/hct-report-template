@@ -66,6 +66,24 @@ function build(m, brand, out) {
       sl.addText(rich(s.title, H ? C.deep : C.accentOnDark), { placeholder: 'title' });
       if (s.message && s.message.length) sl.addText(rich(s.message, H ? C.text : C.onDark), { placeholder: 'subtitle' });
       if (s.meta) sl.addText(s.meta, { placeholder: 'meta' });
+    } else if (s.kind === 'agenda' && H) {
+      // H — 좁은 왼쪽 패널에 「보고 순서」 · 장 이름 줄, 오른쪽에 큰 번호 목록(HTML 「H」 목차와 같은 짜임)
+      sl = add(LAYOUT.agenda);
+      sl.addText('보고 순서', { placeholder: 'title' });
+      const nm = (s.title || []).filter((r) => r.em).map((r) => r.t).join('').trim();
+      if (nm) sl.addText(nm, { placeholder: 'lede' });
+      const x0 = 790, wNo = 110, wName = 380, x2 = x0 + wNo + wName, w2 = W - PAD.side - x2;
+      const n = s.items.length, rowH = Math.min(108, Math.floor((FOOT_Y - 230) / Math.max(1, n)));
+      const y0 = Math.round(140 + (FOOT_Y - 140 - 40 - rowH * n) / 2);
+      sl.addShape('line', { x: X(x0), y: X(y0), w: X(W - PAD.side - x0), h: 0, line: { color: C.deep, width: 1.25 }, objectName: 'agenda-top' });
+      s.items.forEach((it, i) => {
+        const y = y0 + i * rowH;
+        txt(sl, it.no || (it.apx ? '+' : String(i + 1)), { x: X(x0), y: X(y), w: X(wNo), h: X(rowH), valign: 'middle',
+          fontSize: n >= 6 ? 26 : 34, color: it.apx ? C.cobalt : C.deep });
+        txt(sl, it.t, { x: X(x0 + wNo), y: X(y), w: X(wName - 20), h: X(rowH), valign: 'middle', fontSize: n >= 6 ? 17 : 19, bold: true, color: C.text });
+        if (it.d) txt(sl, it.d, { x: X(x2), y: X(y), w: X(w2), h: X(rowH), valign: 'middle', fontSize: 13, color: C.text2Hi || C.text2 });
+        sl.addShape('line', { x: X(x0), y: X(y + rowH), w: X(W - PAD.side - x0), h: 0, line: { color: C.lineHi, width: 0.75 }, objectName: `agenda-row-${i + 1}` });
+      });
     } else if (s.kind === 'agenda') {
       sl = add(LAYOUT.titleOnly);
       sl.addText('CONTENTS', { placeholder: 'eyebrow' });
@@ -95,9 +113,18 @@ function build(m, brand, out) {
       }
     } else if (s.kind === 'closing') {
       sl = add(LAYOUT.closing);
-      sl.addText([{ text: s.l1, options: { breakLine: true, bold: false, color: H ? C.cobalt : undefined } }, ...rich(s.l2, H ? C.deep : C.accentOnDark)], { placeholder: 'title' });
-      const c = [s.ty, s.sig].filter(Boolean).join('  ·  ');
-      if (c) sl.addText(c, { placeholder: 'contact' });
+      if (H) {
+        // H — HTML 마무리와 같은 위계: 위 문장(작게 · CI · 굵게) → 메시지 → (두 줄 선은 레이아웃) → 질의응답(벌린 글자) → 출처 줄
+        sl.addText('마무리', { placeholder: 'eyebrow' });
+        sl.addText([...(s.l1 ? [{ text: s.l1, options: { breakLine: true, fontSize: 16, bold: true, color: C.cobalt, paraSpaceAfter: 10 } }] : []),
+          ...rich(s.l2, C.deep)], { placeholder: 'title' });
+        sl.addText([{ text: s.ty || '질의응답', options: { breakLine: !!s.sig, fontSize: 20, bold: true, color: C.deep, charSpacing: 6, paraSpaceAfter: 8 } },
+          ...(s.sig ? [{ text: s.sig, options: { fontSize: 12, bold: false, color: C.text2Hi } }] : [])], { placeholder: 'contact' });
+      } else {
+        sl.addText([{ text: s.l1, options: { breakLine: true, bold: false } }, ...rich(s.l2, C.accentOnDark)], { placeholder: 'title' });
+        const c = [s.ty, s.sig].filter(Boolean).join('  ·  ');
+        if (c) sl.addText(c, { placeholder: 'contact' });
+      }
     } else {
       sl = add(LAYOUT.titleOnly);
       if (s.kind === 'content') {

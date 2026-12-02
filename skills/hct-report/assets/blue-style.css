@@ -11,8 +11,8 @@
    C 혼합형    A 의 구조(장 표시 · 진행 · 카드 · 장 결론 띠)는 두고 지면감을 더한다 — 밝은 띠 + 남색 선 한 줄 ·
                제목 300 ↔ 900 대비(밴드 없음) · 간지 · 마무리는 어두운 장 · 표지 광선 · 그라데이션 막대.
                → 정돈된 구조 + 한 장 한 메시지. 배포 · 경영진 보고 · 정하지 않았을 때.
-   H 사선 패널형 2016 CI 서식의 기운 + 최신 덱 구조. 표지 · 마무리는 같은 오른쪽 사선 패널(딥 블루 그라데이션),
-               간지는 그 거울상(왼쪽). 사선은 패널과 머리 탭에만 — 본문 상자는 직각. 밝은 마무리. 발표 화면 대비
+   H 사선 패널형 2016 CI 서식의 기운 + 최신 덱 구조. 표지는 오른쪽 사선 패널(딥 블루 그라데이션),
+               간지는 그 거울상(왼쪽). 사선은 패널과 머리 탭에만 — 본문 상자는 직각. 마무리는 밝은 지면 가운데 메시지 · 두 줄 선. 발표 화면 대비
                (옅은 면 금지 · 진한 보조 글자 · 흰 카드 + CI 테두리). → 기본값. 회의실 화면 발표 · 대외 보고.
    (B 에디토리얼형 — 띠를 모두 걷은 안 — 은 시안 비교 뒤 쓰지 않기로 했다. 지면 갤러리의 보관 덱이 그 원형이다.)
 
@@ -112,9 +112,9 @@
    H 사선 패널형 — 기본값
    ════════════════════════════════════════════════════════════════════
    규칙 (2026-11 시안 확정 · references/decisions 참고)
-   · 사선은 기울기 하나(가로 이동 = 세로 높이 × 0.3) — 표지 · 마무리 오른쪽 패널, 간지 · 부록 간지 왼쪽 패널,
+   · 사선은 기울기 하나(가로 이동 = 세로 높이 × 0.3) — 표지 오른쪽 패널, 간지 · 부록 간지 왼쪽 패널,
      본문 장 머리 탭에만. 카드 · 표 · 띠 같은 본문 상자는 직각(모서리 --bl-r-*).
-   · 표지와 마무리 패널은 같은 요소 · 같은 그라데이션, 간지는 그 거울상. 그라데이션은 요소 자기 상자 기준.
+   · 표지 패널과 간지 패널은 같은 그라데이션(간지는 거울상). 그라데이션은 요소 자기 상자 기준.
    · 로고는 장마다 하나 — 오른쪽 위. 워터마크는 모든 장 같은 크기 · 같은 자리(밝은 지면 곱하기 6.5% · 패널 위 스크린 16%).
    · 마무리는 밝은 지면(전면 어둠 금지). 큰 서수는 300 비례 숫자, 작은 라벨은 800.
    · 발표 화면 대비 — 옅은 면(--br-tint)으로 가르지 않는다. 흰 카드 + CI 2선 · 진한 보조 글자 · 진한 괘선. */
@@ -138,7 +138,7 @@
   --br-chip-line: var(--br-line-hi);
   --br-tint:     var(--br-card);
   --br-mark-mute: var(--br-data-4);    /* 물린 비교 막대 — 회색 대신 중간 파랑(지면 대비 2.81:1) */
-  /* 패널 — 깊은 면 한 가지 조리법. 패널 자기 상자 기준(표지 · 마무리 · 간지가 같은 색으로 읽힌다) */
+  /* 패널 — 깊은 면 한 가지 조리법. 패널 자기 상자 기준(표지 · 간지가 같은 색으로 읽힌다) */
   --x-h-slope: 16.875%;   /* 1080 × 0.3 ÷ 1920 — 슬라이드 폭에 대한 사선 가로 이동 */
 }
 .bl-deck[data-style="h"] .bl-sl { background: var(--br-card) }
@@ -152,7 +152,7 @@
     radial-gradient(60% 55% at var(--x-cx2, 84%) 44%, color-mix(in srgb, var(--br-data-3) 30%, transparent) 0%, transparent 60%),
     var(--br-deep);
 }
-/* 오른쪽 패널(표지 · 마무리) — 위 67.7% 에서 아래 50.8% 로 내려오는 사선 */
+/* 오른쪽 패널(표지) — 위 67.7% 에서 아래 50.8% 로 내려오는 사선 */
 .bl-deck[data-style="h"] .bl-sl--panel::before {
   left: 50.8%; right: 0;
   clip-path: polygon(34.3% 0, 100% 0, 100% 100%, 0 100%);
@@ -261,15 +261,50 @@
 .bl-deck[data-style="h"] .bl-sl--panel-l .bl-apxdiv { grid-template-columns: minmax(0, 46%) 1fr; gap: 7rem }
 .bl-deck[data-style="h"] .bl-sl--panel-l .bl-apxdiv > b { color: var(--br-on-dark); font-weight: 300; font-size: 13rem }
 
-/* ── 마무리 — 밝은 지면 왼쪽 글 · 표지와 같은 오른쪽 패널 ─────────────────────── */
-.bl-deck[data-style="h"] .bl-sl--closing .bl-fin { align-items: flex-start; text-align: left; padding-right: 54% }
-.bl-deck[data-style="h"] .bl-sl--closing .bl-fin-l1 { color: var(--br-mark); font-size: var(--bl-fs-lede); font-weight: 700 }
-.bl-deck[data-style="h"] .bl-sl--closing .bl-fin-l2 { font-weight: 300; font-size: 4.8rem; line-height: 1.15 }
+/* ── 보고 순서(목차) — 좁은 왼쪽 사선 패널(위 36%, 간지와 같은 기울기)에 제목, 오른쪽에 큰 번호 목록(1.59) ──────
+   패널 · 머리 탭 글자색 · 꼬리띠 문서명은 .bl-sl--panel-l 규칙을 그대로 쓰고 폭만 좁힌다 */
+.bl-deck[data-style="h"] .bl-sl--agenda::before {
+  width: 36%; --x-cx: 40%; --x-cx2: 56%;
+  clip-path: polygon(0 0, 100% 0, 53.1% 100%, 0 100%);
+}
+.bl-deck[data-style="h"] .bl-sl--agenda::after { clip-path: polygon(39.2% 0, 39.3% 0, 22.4% 100%, 22.3% 100%) }
+.bl-deck[data-style="h"] .bl-sl--agenda .bl-bd {
+  display: grid; grid-template-columns: minmax(0, 23%) minmax(0, 1fr); column-gap: 15%; align-items: center
+}
+.bl-deck[data-style="h"] .bl-sl--agenda .bl-title {
+  grid-column: 1; margin: 0; padding: 0; border: 0; color: var(--br-on-dark); font-size: 4.4rem; line-height: 1.15
+}
+.bl-deck[data-style="h"] .bl-sl--agenda .bl-title::after { display: none }
+.bl-deck[data-style="h"] .bl-sl--agenda .bl-title em {
+  display: block; margin-top: 1.6rem; font-size: 1.8rem; font-weight: 700; line-height: 1.5; color: var(--br-on-dark-2)
+}
+.bl-deck[data-style="h"] .bl-sl--agenda .bl-agenda { grid-column: 2; flex: none; align-content: center; gap: 0; grid-auto-rows: auto; border-top: .16rem solid var(--br-deep) }
+.bl-deck[data-style="h"] .bl-sl--agenda .bl-agenda > li {
+  grid-template-columns: 6rem minmax(0, 16rem) minmax(0, 1fr); border-top: 0; border-bottom: .1rem solid var(--br-line-hi); padding: 1.6rem 0
+}
+.bl-deck[data-style="h"] .bl-sl--agenda .bl-agenda > li > b { font: 300 4.2rem/1 var(--br-font-kr); color: var(--br-deep); padding: 0 }
+.bl-deck[data-style="h"] .bl-sl--agenda .bl-agenda > li > h3 { font-size: 2.2rem }
+.bl-deck[data-style="h"] .bl-sl--agenda .bl-agenda > li.is-apx > b { color: var(--br-mark) }
+/* 장이 여섯 넘으면 줄 간격 · 번호를 줄여 한 화면에 */
+.bl-deck[data-style="h"] .bl-sl--agenda .bl-agenda:has(> li:nth-child(6)) > li { padding: .35rem 0 }
+.bl-deck[data-style="h"] .bl-sl--agenda .bl-agenda:has(> li:nth-child(6)) > li > b { font-size: 2.6rem }
+.bl-deck[data-style="h"] .bl-sl--agenda .bl-agenda:has(> li:nth-child(6)) > li > h3 { font-size: 1.8rem }
+.bl-deck[data-style="h"] .bl-sl--agenda .bl-agenda:has(> li:nth-child(6)) > li > span { font-size: 1.5rem; line-height: 1.35 }
+
+/* ── 마무리 — 밝은 지면 가운데 메시지 · 두 줄 선(1.59). 표지와 달리 패널 없이 끝맺는다 ─────────────────
+   위 문장(CI) → 메시지(가는 글자 + 굵은 핵심구) → 두 줄 선(딥 블루 + CI) → 질의응답(벌린 글자) → 출처 줄 */
+.bl-deck[data-style="h"] .bl-sl--closing .bl-fin { align-items: center; text-align: center; justify-content: center; padding: 0 12rem }
+.bl-deck[data-style="h"] .bl-sl--closing .bl-fin-l1 { color: var(--br-mark); font-size: var(--bl-fs-lede); font-weight: 700; letter-spacing: .04em }
+.bl-deck[data-style="h"] .bl-sl--closing .bl-fin-l2 { font-weight: 300; font-size: 5.2rem; line-height: 1.18 }
 .bl-deck[data-style="h"] .bl-sl--closing .bl-fin-l2 .bl-fin-w { color: inherit }
 .bl-deck[data-style="h"] .bl-sl--closing .bl-fin-mk { color: var(--br-deep); font-weight: 900 }
 .bl-deck[data-style="h"] .bl-sl--closing .bl-fin-mk::before { display: none }
-.bl-deck[data-style="h"] .bl-sl--closing .bl-fin-rule { width: 3.75rem; border-top: .16rem solid var(--br-mark) }
-.bl-deck[data-style="h"] .bl-sl--closing .bl-fin-ty { color: var(--br-deep) }
+.bl-deck[data-style="h"] .bl-sl--closing .bl-fin-rule {
+  width: 16rem; height: .62rem; border: 0; margin: 1.6rem 0 1rem;
+  background: linear-gradient(to bottom, var(--br-deep) 0 .34rem, transparent .34rem .48rem, var(--br-mark) .48rem .62rem)
+}
+.bl-deck[data-style="h"] .bl-sl--closing .bl-fin-ty { color: var(--br-deep); font-size: 2.6rem; letter-spacing: .3em; font-weight: 800 }
+.bl-deck[data-style="h"] .bl-sl--closing .bl-fin-sig { margin-top: 2.2rem; color: var(--br-text-2) }
 /* 간지 · 부록 간지 꼬리띠 문서명은 왼쪽 패널 위 */
 .bl-deck[data-style="h"] .bl-sl--panel-l .bl-rf-name { color: var(--br-on-dark-2) }
 /* 「이 장에서」가 긴 간지(압축 목록) — 제목 · 간격을 줄여 한 화면에 */
