@@ -145,7 +145,7 @@ STYLE = "h"     # main() 이 조립 목록 style · --style 로 정한다. 없�
 
 
 def panel_side(classes):
-    """스타일 H 의 사선 패널 쪽 — 표지 · 마무리는 오른쪽(마크 · 워터마크가 패널 위), 간지 · 부록 간지는 왼쪽."""
+    """스타일 H 의 사선 패널 쪽 — 표지는 오른쪽(마크 · 워터마크가 패널 위), 간지 · 부록 간지는 왼쪽."""
     if STYLE != "h":
         return ""
     if "bl-sl--panel" in classes:
@@ -167,7 +167,7 @@ def wrap(classes, attrs, code, name, inner, apx=False):
     어두운 장은 그 반대다(마크가 앉는 곳은 지면이 아니라 띠다).
     C 는 띠가 지면색이라 마크도 지면과 같은 쪽이다."""
     dark = "bl-sl--dark" in classes
-    # H — 마크와 워터마크는 오른쪽 위 · 아래에 앉는다. 오른쪽 패널 장(표지 · 마무리)은 둘 다 짙은 패널 위다
+    # H — 마크와 워터마크는 오른쪽 위 · 아래에 앉는다. 오른쪽 패널 장(표지)은 둘 다 짙은 패널 위다
     on_dark = dark or panel_side(classes) == "r"
     cls = " ".join(dict.fromkeys(["bl-sl"] + [c for c in classes if c != "bl-sl"]))
     keep = {k: v for k, v in attrs.items()
@@ -213,9 +213,12 @@ def agenda_slide(chapters, apx_names, plan):
                    for k, ch in enumerate(chapters, 1))
     if apx_names:
         rows += f'\n        <li class="is-apx"><b>+</b><h3>부록</h3><span>{" · ".join(apx_names)}</span></li>'
-    inner = (f'\n    <div class="bl-bd">\n      <h2 class="bl-title">보고 순서 — <em>{names}</em></h2>'
+    # H — 왼쪽 좁은 사선 패널에 「보고 순서」와 장 이름 줄, 오른쪽에 큰 번호 목록(간지와 같은 언어). A · C 는 한 줄 제목
+    title = f'보고 순서<em>{names}</em>' if STYLE == "h" else f'보고 순서 — <em>{names}</em>'
+    inner = (f'\n    <div class="bl-bd">\n      <h2 class="bl-title">{title}</h2>'
              f'\n      <ol class="bl-agenda">{rows}\n      </ol>\n    </div>\n')
-    return wrap([], {"data-notes": plan.get("agenda_notes", "장 이름만 읽고 넘어간다. 결정이 필요한 장에 시간을 남긴다.")},
+    cls = ["bl-sl--agenda", "bl-sl--panel-l"] if STYLE == "h" else []
+    return wrap(cls, {"data-notes": plan.get("agenda_notes", "장 이름만 읽고 넘어간다. 결정이 필요한 장에 시간을 남긴다.")},
                 "00", "보고 순서", inner)
 
 
@@ -261,7 +264,7 @@ def closing_slide(c, code):
       {f'<p class="bl-fin-sig">{c["sign"]}</p>' if c.get("sign") else ""}
     </div>
 '''
-    cls = {"a": [], "c": ["bl-sl--dark"], "h": ["bl-sl--closing", "bl-sl--panel"]}[STYLE]   # H 마무리는 밝은 지면 · 표지와 같은 패널
+    cls = {"a": [], "c": ["bl-sl--dark"], "h": ["bl-sl--closing"]}[STYLE]   # H 마무리는 밝은 지면 가운데 메시지 · 두 줄 선(패널 없음)
     return wrap(cls, {"data-notes": c.get("notes", "마지막 한 문장만 남기고 끝낸다. 질문을 받는다.")},
                 code, "마무리", inner)
 

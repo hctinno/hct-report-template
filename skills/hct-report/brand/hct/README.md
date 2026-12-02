@@ -7,7 +7,7 @@
 | 파일 | 용도 |
 |---|---|
 | `hct-logo-source.png` | 2016 CI 로고(HCT + (주)에이치시티) 원본을 흰 바탕에 놓은 것. 573×245, 로고 영역 493×165 |
-| `hct-logo-white.png` | 흰색 녹아웃. **표지 · 마무리 패널 · 간지 등 짙은 면 전용** |
+| `hct-logo-white.png` | 흰색 녹아웃. **표지 패널 · 간지 등 짙은 면 전용** |
 | `hct-logo-color.png` | 흰 배경을 투명으로 뺀 원색판. 밝은 지면용 |
 | `hct-logo-symbol-white.png` · `hct-logo-symbol-color.png` | 국문 병기를 뗀 심볼만 — 배경 워터마크용 |
 | `brand.json` | 회사명 · 워드마크 · 저작권 설정 |
