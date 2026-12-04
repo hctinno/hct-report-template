@@ -4,165 +4,365 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AX 과제 관리보드</title>
-<!-- 관리보드 — HCT 웹 디자인 템플릿 v2.1.0 명세로 짠 한 파일 현황판.
-     blue-report.css : 서체(Pretendard) · 회사 로고 자리(.br-mark)
-     hct-web.css     : 웹 디자인 템플릿 원본에서 뽑은 토큰 · 부품(생성 파일 — 손대지 않는다)
-     hct-board.css   : 원본 「6. 앱 셸」 표를 옮긴 셸 · 보드 배치
-     부품은 웹 템플릿 DESIGN.md 「7. 부품 규격」 카드의 순수 HTML 을 그대로 쓴다(hct- 클래스).
-     상태 색은 이름으로 정한다 — 대기 회색 · 진행중 파랑 · 검토중 보라 · 차단 빨강 · 완료 초록 · 주의 주황.
-     문구 · 수치는 사용법 견본(가상)이다. 실제 내용으로 바꾼다. 문체는 개조식. -->
+<!-- HCT 웹 디자인 템플릿 v2.1.0. 가상 견본 데이터는 task-data, 기준일은 main의 data-as-of에서 변경. -->
 <link rel="stylesheet" href="blue-report.css">
 <link rel="stylesheet" href="hct-web.css">
 <link rel="stylesheet" href="hct-board.css">
 </head>
 <body>
+<a class="hb-skip" href="#top">본문으로 이동</a>
 <div class="hb-shell">
-
-  <aside class="hb-side" aria-label="탐색">
+  <aside class="hb-side" id="board-nav" aria-label="관리보드 탐색">
     <div class="hb-side-head">
-      <div class="br-mark" data-on="dark"><!-- 로고 자리: apply_brand.py 가 brand.json 의 logo(흰색 · 짙은 사이드바용)로 교체한다 --><span class="br-wordmark">COMPANY NAME</span></div>
-      <span class="hb-env">운영</span>
+      <div class="br-mark" data-on="dark"><span class="br-wordmark">COMPANY NAME</span></div>
+      <span class="hb-env">견본</span>
+      <button class="hct-btn hct-btn--ghost hct-btn--icon hb-close-nav" type="button" aria-label="메뉴 닫기"><svg class="hb-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </div>
-    <nav class="hct-sidebar">
-      <p class="hb-group">현황</p>
+    <nav class="hct-sidebar" aria-label="워크스페이스">
+      <p class="hb-group">워크스페이스</p>
       <ul>
-        <li><a class="hct-nav-item" href="#top" aria-current="page">대시보드</a></li>
-        <li><a class="hct-nav-item" href="#tasks">과제 8건</a></li>
-        <li><a class="hct-nav-item" href="#plan">일정</a></li>
-      </ul>
-      <p class="hb-group">점검</p>
-      <ul>
-        <li><a class="hct-nav-item" href="#open">미확정 항목<span class="hb-count">12</span></a></li>
-        <li><a class="hct-nav-item" href="#review">검토 대기</a></li>
+        <li><a class="hct-nav-item" href="#top" aria-current="page" aria-label="현황" title="현황"><svg class="hb-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>현황</span></a></li>
+        <li><a class="hct-nav-item" href="#tasks" aria-label="과제 목록" title="과제 목록"><svg class="hb-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m3 6 1.5 1.5L7 4m3 2h11M3 12l1.5 1.5L7 10m3 2h11M3 18l1.5 1.5L7 16m3 2h11"/></svg><span>과제 목록</span></a></li>
+        <li><a class="hct-nav-item" href="#plan" aria-label="주간 일정" title="주간 일정"><svg class="hb-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 4h3"/></svg><span>주간 일정</span></a></li>
       </ul>
     </nav>
-    <div class="hb-user"><span class="hb-avatar">AX</span>AX 추진팀</div>
+    <div class="hb-user" title="AX 추진팀"><span class="hb-avatar" aria-hidden="true">AX</span><span>AX 추진팀</span></div>
   </aside>
-
+  <div class="hb-backdrop" aria-hidden="true" hidden></div>
   <div class="hb-main">
     <header class="hb-top">
-      <button type="button" class="hb-iconbtn hb-menu" aria-label="메뉴 열기"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
-      <div class="hb-crumb"><span>관리보드</span><i>/</i><b>대시보드</b></div>
-      <div class="hb-search" role="button" tabindex="0">검색<kbd>⌘K</kbd></div>
-      <button type="button" class="hb-iconbtn" aria-label="알림 3건"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7a4 4 0 0 1 8 0v3l1 2H3l1-2zM6.5 14h3"/></svg><span class="hb-dot"></span></button>
+      <button class="hct-btn hct-btn--ghost hct-btn--icon hb-menu" type="button" aria-controls="board-nav" aria-expanded="true" aria-label="메뉴 접기"><svg class="hb-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+      <nav class="hb-crumb" aria-label="현재 위치"><a href="#top">워크스페이스</a><span aria-hidden="true">/</span><b>AX 과제</b></nav>
+      <div class="hb-global">
+        <button class="hct-btn hb-search" type="button" aria-label="과제 검색" aria-keyshortcuts="Control+K Meta+K"><svg class="hb-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>검색<kbd>Ctrl K</kbd></button>
+        <a class="hct-btn hct-btn--ghost hct-btn--icon hb-notice" href="#tasks" aria-label="과제 알림"><svg class="hb-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 16c1-1.5 1.5-2.5 1.5-6A5.5 5.5 0 0 1 12 4.5a5.5 5.5 0 0 1 5.5 5.5c0 3.5.5 4.5 1.5 6l1 1.5H4zM10 20a2.3 2.3 0 0 0 4 0"/></svg></a>
+      </div>
     </header>
-
-    <main class="hb-page" id="top">
+    <main class="hb-page" id="top" tabindex="-1" data-as-of="2026-12-02">
       <header class="hct-page-head">
-        <div><h1 class="hct-page-head__title">AX 과제 관리보드</h1><p class="hct-page-head__desc">2026년 4분기 · 기준일 11.20 · 과제 8건 · 담당 5개 팀</p></div>
-        <div class="hct-page-head__actions">
-          <div class="hct-segmented" role="tablist" aria-label="기간">
-            <button type="button" role="tab" aria-selected="true" class="hct-segmented__tab">이번 주</button>
-            <button type="button" role="tab" aria-selected="false" class="hct-segmented__tab">이번 달</button>
-            <button type="button" role="tab" aria-selected="false" class="hct-segmented__tab">분기</button>
-          </div>
-          <button type="button" class="hct-btn hct-btn--primary">주간 보고 내보내기</button>
-        </div>
+        <div><h1 class="hct-page-head__title">AX 과제 관리보드</h1><p class="hct-page-head__desc">주간 운영 현황 · <time id="as-of"></time> 기준</p></div>
+        <div class="hct-page-head__actions"><button class="hct-btn hct-btn--sm" type="button" id="print-board"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3"/><path d="M7 14h10v7H7z"/></svg>현재 화면 인쇄</button></div>
       </header>
-
-      <div class="hct-banner hct-banner--warning" role="status">
-        <span class="hct-banner__icon" aria-hidden="true">!</span>
-        <div><div class="hct-banner__title">기한 지난 회신 3건</div><div class="hct-banner__body">설비 가동 정의 회신 · 마감 11.18 경과 — 담당 팀 확인 필요</div></div>
+      <div class="hct-banner hct-banner--danger" id="notice" tabindex="-1" hidden>
+        <span class="hct-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 3 10 18H2zM12 9v5m0 2v2"/></svg></span>
+        <div><div class="hct-banner__title" id="notice-title"></div><div class="hct-banner__body" id="notice-body"></div></div>
       </div>
+      <section class="hb-metrics" aria-label="주간 핵심 지표" id="metrics"></section>
 
-      <section class="hb-metrics" aria-label="지표">
-        <button type="button" class="hct-metric">
-          <div class="hct-metric__head"><span class="hct-metric__label">진행 과제</span><span class="hct-badge hct-badge--info hct-badge--sm">진행중</span></div>
-          <div class="hct-metric__main"><span class="hct-metric__value">8</span><span class="hct-metric__unit">건</span></div>
-        </button>
-        <button type="button" class="hct-metric">
-          <div class="hct-metric__head"><span class="hct-metric__label">이번 주 마감</span></div>
-          <div class="hct-metric__main"><span class="hct-metric__value">5</span><span class="hct-metric__unit">건</span></div>
-        </button>
-        <button type="button" class="hct-metric hct-metric--warn">
-          <div class="hct-metric__head"><span class="hct-metric__label">미확정 항목</span><span class="hct-badge hct-badge--warning hct-badge--sm">주의</span></div>
-          <div class="hct-metric__main"><span class="hct-metric__value">12</span><span class="hct-metric__unit">건 · 지난주 15</span></div>
-        </button>
-        <button type="button" class="hct-metric hct-metric--danger">
-          <div class="hct-metric__head"><span class="hct-metric__label">차단 과제</span><span class="hct-badge hct-badge--danger hct-badge--sm">차단됨</span></div>
-          <div class="hct-metric__main"><span class="hct-metric__value">2</span><span class="hct-metric__unit">건</span></div>
-        </button>
-      </section>
-
-      <div class="hb-row hb-row--wide">
-        <section class="hct-widget" id="tasks">
-          <div class="hct-widget__head"><div><h2 class="hct-widget__title">과제 8건</h2><p class="hct-widget__desc">진행률 · 상태 · 다음 행동</p></div></div>
-          <div class="hct-widget__body hb-scroll">
-            <table class="hct-table">
-              <thead><tr><th scope="col">과제</th><th scope="col">담당</th><th scope="col">상태</th><th scope="col">진행률</th><th scope="col" class="hct-num">마감</th><th scope="col">다음 행동</th></tr></thead>
-              <tbody>
-                <tr><td>설비 가동 모니터링 시범</td><td>생산기술팀</td><td><span class="hct-badge hct-badge--info">진행중</span></td><td><span class="hb-prog"><i><b style="--w: 55%"></b></i><span>55%</span></span></td><td class="hct-num">12.12</td><td>현장 실사 2곳</td></tr>
-                <tr><td>AI 서비스 비용 통제</td><td>경영기획팀</td><td><span class="hct-badge hct-badge--review">검토중</span></td><td><span class="hb-prog"><i><b style="--w: 70%"></b></i><span>70%</span></span></td><td class="hct-num">11.28</td><td>계정 정리안 결재</td></tr>
-                <tr><td>규제 · 인정 대응 점검</td><td>품질보증팀</td><td><span class="hct-badge hct-badge--danger">차단됨</span></td><td><span class="hb-prog"><i><b class="is-danger" style="--w: 30%"></b></i><span>30%</span></span></td><td class="hct-num">12.05</td><td>법무 검토 일정 확보</td></tr>
-                <tr><td>기술이전 후보 정리</td><td>연구기획팀</td><td><span class="hct-badge hct-badge--info">진행중</span></td><td><span class="hb-prog"><i><b style="--w: 40%"></b></i><span>40%</span></span></td><td class="hct-num">12.19</td><td>후보 3건 비교표</td></tr>
-                <tr><td>후보 기술 실증</td><td>연구기획팀</td><td><span class="hct-badge">대기</span></td><td><span class="hb-prog"><i><b style="--w: 10%"></b></i><span>10%</span></span></td><td class="hct-num">12.26</td><td>실증 범위 확정</td></tr>
-                <tr><td>조직 · 역량 · 사내 소통</td><td>인사팀</td><td><span class="hct-badge hct-badge--success">완료</span></td><td><span class="hb-prog"><i><b class="is-done" style="--w: 100%"></b></i><span>100%</span></span></td><td class="hct-num">11.14</td><td>결과 공유 완료</td></tr>
-                <tr><td>데이터 등급 기준</td><td>정보보안팀</td><td><span class="hct-badge hct-badge--warning">주의</span></td><td><span class="hb-prog"><i><b class="is-warn" style="--w: 45%"></b></i><span>45%</span></span></td><td class="hct-num">11.27</td><td>자료소유조직 지정</td></tr>
-                <tr><td>사업기회 관찰</td><td>사업개발팀</td><td><span class="hct-badge hct-badge--danger">차단됨</span></td><td><span class="hb-prog"><i><b class="is-danger" style="--w: 15%"></b></i><span>15%</span></span></td><td class="hct-num">12.30</td><td>담당자 지정 필요</td></tr>
-              </tbody>
-            </table>
+      <section class="hct-widget hb-tasks" id="tasks" aria-labelledby="task-heading">
+        <div class="hct-widget__head"><div class="hb-section-title"><h2 class="hct-widget__title" id="task-heading" tabindex="-1">과제 목록</h2><span id="result-count" role="status"></span></div><span class="hb-section-note">차단 우선 · 완료 후순위</span></div>
+        <div class="hb-tools">
+          <div id="filters" class="hb-filters" role="group" aria-label="과제 필터">
+            <button type="button" class="hct-filter-btn hct-filter-btn--active" data-filter="all" aria-pressed="true">전체</button>
+            <button type="button" class="hct-filter-btn" data-filter="blocked" aria-pressed="false">차단</button>
+            <button type="button" class="hct-filter-btn" data-filter="due" aria-pressed="false">이번 주 마감</button>
+            <button type="button" class="hct-filter-btn" data-filter="review" aria-pressed="false">검토중</button>
           </div>
-        </section>
-
-        <section class="hct-widget">
-          <div class="hct-widget__head"><div><h2 class="hct-widget__title">상태 분포</h2><p class="hct-widget__desc">과제 8건 기준</p></div></div>
-          <div class="hct-widget__body">
-            <div class="hb-stack" role="img" aria-label="진행중 2 · 검토중 1 · 주의 1 · 차단됨 2 · 대기 1 · 완료 1">
-              <b class="s-prog" style="--w: 25%"></b><b class="s-rev" style="--w: 12.5%"></b><b class="s-warn" style="--w: 12.5%"></b><b class="s-block" style="--w: 25%"></b><b class="s-todo" style="--w: 12.5%"></b><b class="s-done" style="--w: 12.5%"></b>
-            </div>
-            <ul class="hb-legend">
-              <li><i style="background: var(--color-info-solid)"></i>진행중<b>2</b></li>
-              <li><i style="background: var(--color-review-solid)"></i>검토중<b>1</b></li>
-              <li><i style="background: var(--color-warning-solid)"></i>주의<b>1</b></li>
-              <li><i style="background: var(--color-danger-solid)"></i>차단됨<b>2</b></li>
-              <li><i style="background: var(--color-neutral-solid)"></i>대기<b>1</b></li>
-              <li><i style="background: var(--color-success-solid)"></i>완료<b>1</b></li>
-            </ul>
-          </div>
-        </section>
-      </div>
-
-      <div class="hb-row">
-        <section class="hct-widget" id="open">
-          <div class="hct-widget__head"><div><h2 class="hct-widget__title">이번 주 할 일 · 11.24 – 11.28</h2><p class="hct-widget__desc">마감 순 · 5건</p></div></div>
-          <div class="hct-widget__body">
-            <ul class="hb-todo">
-              <li><time>11.24</time><p>그룹장 대면 요청<small>AX 추진팀 · 일정 조율</small></p><span class="hct-badge hct-badge--info">진행중</span></li>
-              <li><time>11.25</time><p>설비 가동 정의 회신 독촉<small>생산기술팀 · 마감 경과</small></p><span class="hct-badge hct-badge--danger">차단됨</span></li>
-              <li><time>11.26</time><p>현장 실사 2곳<small>생산기술팀 · 청주 · 오창</small></p><span class="hct-badge">대기</span></li>
-              <li><time>11.27</time><p>데이터 등급 기준 초안<small>정보보안팀</small></p><span class="hct-badge hct-badge--warning">주의</span></li>
-              <li><time>11.28</time><p>비용 통제 계정 정리안 결재<small>경영기획팀</small></p><span class="hct-badge hct-badge--review">검토중</span></li>
-            </ul>
-          </div>
-        </section>
-
-        <section class="hct-widget" id="review">
-          <div class="hct-widget__head"><div><h2 class="hct-widget__title">검토 대기</h2><p class="hct-widget__desc">결재 · 회신이 필요한 항목</p></div></div>
-          <div class="hct-widget__body">
-            <div class="hct-empty hct-empty--sm">
-              <div class="hct-empty__icon" aria-hidden="true">✓</div>
-              <p class="hct-empty__title">검토 대기 항목 없음</p>
-              <p class="hct-empty__desc">새 결재 요청이 들어오면 여기에 표시</p>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <section class="hct-widget" id="plan">
-        <div class="hct-widget__head"><div><h2 class="hct-widget__title">일정 · 11월 – 12월</h2><p class="hct-widget__desc">주 단위 · 초록 완료 · 파랑 진행 · 회색 계획</p></div></div>
-        <div class="hct-widget__body hb-scroll">
-          <div class="hb-gantt">
-            <div class="hb-g-row hb-g-head"><span></span><span>11.03</span><span>11.10</span><span>11.17</span><span>11.24</span><span>12.01</span><span>12.08</span><span>12.15</span><span>12.22</span></div>
-            <div class="hb-g-row"><span class="hb-g-name">설비 가동 모니터링 시범</span><span class="hb-g-bar" style="--c: 3 / 8"><i></i></span></div>
-            <div class="hb-g-row"><span class="hb-g-name">AI 서비스 비용 통제</span><span class="hb-g-bar" style="--c: 2 / 6"><i></i></span></div>
-            <div class="hb-g-row"><span class="hb-g-name">규제 · 인정 대응 점검</span><span class="hb-g-bar" style="--c: 4 / 8"><i class="is-plan"></i></span></div>
-            <div class="hb-g-row"><span class="hb-g-name">조직 · 역량 · 사내 소통</span><span class="hb-g-bar" style="--c: 2 / 4"><i class="is-done"></i></span></div>
-            <div class="hb-g-row"><span class="hb-g-name">데이터 등급 기준</span><span class="hb-g-bar" style="--c: 3 / 6"><i></i></span></div>
-          </div>
+          <input type="search" class="hct-input hct-input--sm" id="query" aria-label="과제명, 담당 팀, 다음 행동 검색" placeholder="과제명 · 담당 팀 검색">
         </div>
+        <table class="hct-table hb-table" aria-labelledby="task-heading"><thead><tr>
+          <th scope="col">과제</th><th scope="col">상태</th><th scope="col">담당</th><th scope="col" class="hct-num">마감</th><th scope="col" class="hct-num">진행률</th><th scope="col">다음 행동</th>
+        </tr></thead><tbody id="task-rows"></tbody></table>
+        <div class="hb-loading" id="loading" aria-label="과제 목록 불러오는 중"><div class="hct-skeleton hct-skeleton--line"></div><div class="hct-skeleton hct-skeleton--line"></div><div class="hct-skeleton hct-skeleton--line"></div><div class="hct-skeleton hct-skeleton--line"></div><div class="hct-skeleton hct-skeleton--line"></div><div class="hct-skeleton hct-skeleton--line"></div></div>
+        <div class="hct-empty hct-empty--sm" id="empty" hidden><h3 class="hct-empty__title">조건에 맞는 과제 없음</h3><p class="hct-empty__desc">검색어와 필터 확인</p><button type="button" id="reset" class="hct-btn hct-btn--sm hct-empty__action">필터 초기화</button></div>
+        <div class="hct-empty hct-empty--sm hct-empty--error" id="error" role="alert" hidden><h3 class="hct-empty__title">견본 데이터 읽기 실패</h3><p class="hct-empty__desc">과제 목록 형식 확인 필요</p><button type="button" id="retry" class="hct-btn hct-btn--sm hct-empty__action">다시 시도</button></div>
+        <noscript><p>과제 조회에 자바스크립트 사용 필요</p></noscript>
       </section>
+      <div class="hb-lower">
+        <section class="hct-widget" id="plan" aria-labelledby="plan-title">
+          <div class="hct-widget__head"><h2 class="hct-widget__title" id="plan-title">이번 주 마감 일정</h2><span class="hb-section-note" id="week-range"></span></div>
+          <ol class="hb-agenda" id="agenda"></ol><p class="hb-no-data" id="no-dates" hidden>이번 주 마감 예정 과제 없음</p>
+        </section>
+        <section class="hct-widget" aria-labelledby="dist-title">
+          <div class="hct-widget__head"><h2 class="hct-widget__title" id="dist-title">상태 분포</h2><span class="hb-section-note" id="dist-base"></span></div>
+          <div class="hct-widget__body"><div class="hb-stack" id="stack" aria-hidden="true"></div><ul class="hb-legend" id="legend"></ul></div>
+        </section>
+      </div>
     </main>
   </div>
 </div>
+<template id="row-template"><tr>
+  <td class="hb-name"></td><td class="hb-status"><span class="hct-badge"></span></td><td class="hb-owner"></td>
+  <td class="hb-due hct-num"><time></time></td><td class="hb-progress hct-num"><span class="hb-prog"><i aria-hidden="true"><b></b></i><span></span></span></td><td class="hb-action"></td>
+</tr></template>
+<template id="metric-template"><button type="button" class="hct-metric">
+  <span class="hct-metric__head"><span class="hct-metric__label"></span><span class="hb-arrow" aria-hidden="true">↗</span></span>
+  <span class="hct-metric__main"><span class="hct-metric__value"></span><span class="hct-metric__unit">건</span></span><span class="hb-metric-note"></span>
+</button></template>
+<template id="agenda-template"><li><time></time><span><strong></strong><small></small></span><span class="hct-badge"></span></li></template>
+<!-- 상태 키와 YYYY-MM-DD 마감일을 수정하면 지표, 과제 목록, 이번 주 일정, 상태 분포에 함께 반영. -->
+<script type="application/json" id="task-data">
+[
+  {"name":"설비 가동 모니터링","team":"생산기술팀","status":"blocked","due":"2026-12-02","progress":55,"action":"현장 데이터 접근 승인"},
+  {"name":"규제 대응 점검","team":"품질보증팀","status":"blocked","due":"2026-12-09","progress":30,"action":"법무 검토 일정 확정"},
+  {"name":"AI 서비스 비용 통제","team":"경영기획팀","status":"review","due":"2026-12-03","progress":80,"action":"계정 통합안 결재"},
+  {"name":"데이터 등급 기준","team":"정보보안팀","status":"warning","due":"2026-12-04","progress":65,"action":"자료 소유 부서 지정"},
+  {"name":"기술이전 후보 선정","team":"연구기획팀","status":"inProgress","due":"2026-12-11","progress":45,"action":"후보 기술 3건 비교"},
+  {"name":"신규 사업 수요 조사","team":"사업개발팀","status":"inProgress","due":"2026-12-15","progress":35,"action":"고객 인터뷰 취합"},
+  {"name":"후보 기술 실증","team":"연구기획팀","status":"todo","due":"2026-12-18","progress":0,"action":"실증 환경 구성"},
+  {"name":"사내 AX 교육","team":"인사팀","status":"done","due":"2026-11-27","progress":100,"action":"교육 결과 공유 완료"}
+]
+</script>
+<script>
+(() => {
+  const byId = id => document.getElementById(id);
+  const clone = id => byId(id).content.firstElementChild.cloneNode(true);
+  const statuses = {
+    blocked: ['차단됨', 'danger'], review: ['검토중', 'review'], warning: ['주의', 'warning'],
+    inProgress: ['진행중', 'info'], todo: ['대기', 'neutral'], done: ['완료', 'success']
+  };
+  const today = byId('top').dataset.asOf;
+  const dateOf = iso => new Date(iso + 'T00:00:00Z');
+  const shortDate = iso => iso.slice(5).replace('-', '.');
+  const weekday = iso => '일월화수목금토'[dateOf(iso).getUTCDay()];
+  const monday = dateOf(today);
+  monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7);
+  const sunday = new Date(monday);
+  sunday.setUTCDate(monday.getUTCDate() + 6);
+  const first = monday.toISOString().slice(0, 10);
+  const last = sunday.toISOString().slice(0, 10);
+  const weekLabel = shortDate(first) + ' – ' + shortDate(last);
+  const inWeek = task => task.status !== 'done' && task.due >= first && task.due <= last;
+  const filters = {all: () => true, blocked: t => t.status === 'blocked', due: inWeek, review: t => t.status === 'review'};
+  const rank = t => t.status === 'blocked' ? 0 : t.status === 'done' ? 2 : 1;
+  let tasks = [], active = 'all';
+  function badge(el, status) {
+    const [label, tone] = statuses[status];
+    el.textContent = label;
+    if (tone !== 'neutral') el.classList.add('hct-badge--' + tone);
+  }
+  function renderRows() {
+    const needle = byId('query').value.trim().toLocaleLowerCase();
+    const shown = tasks.filter(t => filters[active](t) && [t.name, t.team, t.action].some(s => s.toLocaleLowerCase().includes(needle)));
+    byId('task-rows').replaceChildren(...shown.map(t => {
+      const row = clone('row-template');
+      row.dataset.tone = statuses[t.status][1];
+      row.querySelector('.hb-name').textContent = t.name;
+      row.querySelector('.hb-owner').textContent = t.team;
+      badge(row.querySelector('.hct-badge'), t.status);
+      const due = row.querySelector('time');
+      due.dateTime = t.due;
+      due.textContent = shortDate(t.due);
+      row.querySelector('.hb-prog b').style.width = t.progress + '%';
+      row.querySelector('.hb-prog span').textContent = t.progress + '%';
+      row.querySelector('.hb-action').textContent = t.action;
+      return row;
+    }));
+    byId('result-count').textContent = shown.length + '건';
+    byId('empty').hidden = shown.length > 0;
+    byId('empty').querySelector('h3').textContent = tasks.length ? '조건에 맞는 과제 없음' : '등록된 과제 없음';
+    byId('empty').querySelector('p').textContent = tasks.length ? '검색어와 필터 확인' : '견본의 과제 데이터 추가 후 다시 열기';
+    byId('reset').hidden = !tasks.length;
+    for (const el of byId('filters').children) {
+      const selected = el.dataset.filter === active;
+      el.setAttribute('aria-pressed', selected);
+      el.classList.toggle('hct-filter-btn--active', selected);
+    }
+  }
+  function select(key, jump = false) {
+    active = key;
+    if (jump) byId('query').value = '';
+    renderRows();
+    if (jump) {
+      byId('task-heading').focus({preventScroll:true});
+      byId('tasks').scrollIntoView({block:'start'});
+    }
+  }
+  function renderOverview() {
+    const blocked = tasks.filter(filters.blocked);
+    const review = tasks.filter(filters.review);
+    const blockedTeams = [...new Set(blocked.map(t => t.team))];
+    const due = tasks.filter(inWeek).sort((a,b) => a.due.localeCompare(b.due));
+    const notice = blocked[0];
+    byId('notice').hidden = !notice;
+    if (notice) {
+      const timing = notice.due === today ? '오늘 마감' : shortDate(notice.due) + ' 마감';
+      byId('notice-title').textContent = timing + ' · ' + notice.name + ' 차단';
+      byId('notice-body').textContent = notice.team + ' · ' + notice.action + ' 필요';
+    }
+    const metrics = [
+      ['blocked','차단 과제', blocked.length, blockedTeams.slice(0, 2).join(' · ') + (blockedTeams.length > 2 ? ' 외' : '') || '차단 과제 없음', 'danger'],
+      ['due','이번 주 마감', due.length, weekLabel + ' · 미완료 기준', 'warn'],
+      ['review','검토중 과제', review.length, review.length ? review[0].name + (review.length > 1 ? ' 외 ' + (review.length - 1) + '건' : '') : '검토중 과제 없음', ''],
+      ['all','전체 과제', tasks.length, '담당 ' + new Set(tasks.map(t => t.team)).size + '개 팀', '']
+    ];
+    byId('metrics').replaceChildren(...metrics.map(([key, label, count, note, variant]) => {
+      const tile = clone('metric-template');
+      if (variant) tile.classList.add('hct-metric--' + variant);
+      tile.querySelector('.hct-metric__label').textContent = label;
+      tile.querySelector('.hct-metric__value').textContent = count;
+      tile.querySelector('.hb-metric-note').textContent = note;
+      tile.addEventListener('click', () => select(key, true));
+      return tile;
+    }));
+    byId('week-range').textContent = weekLabel;
+    byId('agenda').replaceChildren(...due.map(t => {
+      const li = clone('agenda-template'), date = li.querySelector('time');
+      date.dateTime = t.due;
+      date.textContent = shortDate(t.due) + ' (' + weekday(t.due) + ')';
+      li.querySelector('strong').textContent = t.name;
+      li.querySelector('small').textContent = t.team + ' · ' + t.action;
+      badge(li.querySelector('.hct-badge'), t.status);
+      return li;
+    }));
+    byId('no-dates').hidden = due.length > 0;
+    byId('dist-base').textContent = '전체 ' + tasks.length + '건 기준';
+    byId('stack').replaceChildren();
+    byId('legend').replaceChildren();
+    for (const [status, [label, tone]] of Object.entries(statuses)) {
+      const count = tasks.filter(t => t.status === status).length;
+      if (count) {
+        const bar = document.createElement('b');
+        bar.dataset.tone = tone;
+        bar.style.flexGrow = count;
+        byId('stack').append(bar);
+      }
+      const item = document.createElement('li'), dot = document.createElement('i'), value = document.createElement('b');
+      dot.dataset.tone = tone;
+      value.textContent = count + '건';
+      item.append(dot, label, value);
+      byId('legend').append(item);
+    }
+  }
+  function readBoard() {
+    const asOf = byId('as-of');
+    asOf.dateTime = today;
+    asOf.textContent = today.replaceAll('-', '.') + ' (' + weekday(today) + ')';
+    try {
+      const records = JSON.parse(byId('task-data').textContent);
+      if (!Array.isArray(records) || records.some(t => !t || !Object.hasOwn(statuses, t.status) ||
+        ![t.name, t.team, t.action].every(s => typeof s === 'string' && s.trim()) ||
+        typeof t.due !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(t.due) ||
+        dateOf(t.due).toISOString().slice(0,10) !== t.due ||
+        !Number.isInteger(t.progress) || t.progress < 0 || t.progress > 100)) throw Error('과제 형식');
+      tasks = records.sort((a,b) => rank(a) - rank(b) || a.due.localeCompare(b.due));
+      renderOverview();
+      renderRows();
+      byId('error').hidden = true;
+    } catch {
+      byId('error').hidden = false;
+    } finally {
+      byId('loading').hidden = true;
+      byId('filters').parentElement.hidden = !byId('error').hidden;
+    }
+  }
+  byId('filters').addEventListener('click', e => {
+    const button = e.target.closest('button[data-filter]');
+    if (button) select(button.dataset.filter);
+  });
+  byId('query').addEventListener('input', renderRows);
+  byId('reset').addEventListener('click', () => { select('all', true); byId('query').focus(); });
+  byId('retry').addEventListener('click', readBoard);
+  byId('print-board').addEventListener('click', () => window.print());
+  readBoard();
+})();
+(() => {
+  const shell = document.querySelector('.hb-shell');
+  const side = shell.querySelector('.hb-side');
+  const menu = shell.querySelector('.hb-menu');
+  const close = shell.querySelector('.hb-close-nav');
+  const backdrop = shell.querySelector('.hb-backdrop');
+  const skip = document.querySelector('.hb-skip');
+  const search = shell.querySelector('.hb-search');
+  const notice = shell.querySelector('.hb-notice');
+  const links = [...side.querySelectorAll('.hct-nav-item')];
+  const mobile = matchMedia('(width < 1024px)');
+  let collapsed = false;
+  let open = false;
+
+  function syncNav() {
+    const expanded = mobile.matches ? open : !collapsed;
+    shell.classList.toggle('is-open', open);
+    shell.classList.toggle('is-collapsed', collapsed && !mobile.matches);
+    backdrop.hidden = !open;
+    shell.querySelector('.hb-main').inert = skip.inert = open;
+    menu.setAttribute('aria-expanded', String(expanded));
+    menu.setAttribute('aria-label', mobile.matches ? '메뉴 열기' : expanded ? '메뉴 접기' : '메뉴 펼치기');
+    if (open) {
+      side.setAttribute('role', 'dialog');
+      side.setAttribute('aria-modal', 'true');
+    } else {
+      side.removeAttribute('role');
+      side.removeAttribute('aria-modal');
+    }
+  }
+  function closeDrawer(restoreFocus) {
+    open = false;
+    syncNav();
+    if (restoreFocus) menu.focus();
+  }
+  menu.addEventListener('click', () => {
+    if (mobile.matches) open = true;
+    else collapsed = !collapsed;
+    syncNav();
+    if (open) close.focus();
+  });
+  close.addEventListener('click', () => closeDrawer(true));
+  backdrop.addEventListener('click', () => closeDrawer(true));
+  mobile.addEventListener('change', () => {
+    closeDrawer(open || (mobile.matches && side.contains(document.activeElement)));
+  });
+  function focusTarget(target) {
+    if (target.tabIndex < 0) target.setAttribute('tabindex', '-1');
+    target.focus({preventScroll: true});
+    target.scrollIntoView({block: 'start'});
+  }
+  function focusSearch() {
+    const input = document.getElementById('query');
+    if (!input) return;
+    if (open) closeDrawer(false);
+    focusTarget(input);
+  }
+  search.addEventListener('click', focusSearch);
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) search.querySelector('kbd').textContent = '⌘K';
+  if (!document.getElementById('notice').hidden) {
+    notice.setAttribute('href', '#notice');
+    notice.classList.add('has-notice');
+  }
+  document.addEventListener('keydown', event => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      focusSearch();
+    } else if (open && event.key === 'Escape') {
+      event.preventDefault();
+      closeDrawer(true);
+    } else if (open && event.key === 'Tab') {
+      const last = links[links.length - 1];
+      if (event.shiftKey && document.activeElement === close) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        close.focus();
+      }
+    }
+  });
+  [...links, notice, skip, shell.querySelector('.hb-crumb a')].forEach(link => {
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (open) closeDrawer(false);
+      const target = document.getElementById(link.hash.slice(1));
+      if (target) focusTarget(target);
+    });
+  });
+  function markCurrent() {
+    const boundary = shell.querySelector('.hb-top').getBoundingClientRect().bottom + 16;
+    const atEnd = scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    let active = links[0];
+    for (const link of links.slice(1)) {
+      const region = document.getElementById(link.hash.slice(1));
+      if (region && (atEnd || region.getBoundingClientRect().top <= boundary)) active = link;
+    }
+    for (const link of links) {
+      if (link === active) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+  }
+  document.addEventListener('scroll', markCurrent, {passive: true});
+  window.addEventListener('resize', markCurrent);
+  syncNav();
+  markCurrent();
+})();
+</script>
 </body>
 </html>
