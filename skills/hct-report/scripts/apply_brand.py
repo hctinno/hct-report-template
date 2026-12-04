@@ -65,7 +65,7 @@ DOCS = {
 # 아래 NAMES 검사가 같은 실수를 다시 못 하게 막는다.
 BOARDS = {
     "board":     ARCHIVE + "board-task.html",    # 과제 실행보드 — 레일 · KPI · 표 · 메모 (가장 작은 견본)
-    "manage":    "board-manage.html",  # 관리보드 — 절 12 · 표 8 대시보드형. 전사 여러 축을 한 화면에
+    "manage":    "board-manage.html",  # 관리보드 — 조치 필요 · 이번 주 마감 먼저, 지표 → 과제 표 → 일정. 한국어/English 전환
     "execboard": ARCHIVE + "board-exec.html",    # 실행보드 — 항목마다 상태 알약과 메모. 매일 움직이는 목록
     "teamboard": ARCHIVE + "board-team.html",    # 팀보드 — 칸반 4열. 주간 회의에서 화면을 같이 보며 좁힐 때
     "gapcheck":  ARCHIVE + "board-gap.html",     # 점검보드 — 공백 부모 + 대응 자식. 빠진 칸을 찾을 때

@@ -135,10 +135,12 @@ HCT 웹 디자인 템플릿 v2.1.0 명세로 짠다 — `blue-report.css` · `hc
 생성 파일) · `hct-board.css`(앱 셸) 세 벌을 부르고 글자 하한은 11px 다. 부품은 템플릿 DESIGN.md §7 의
 `hct-*` 클래스를 그대로 쓰고 새 색을 만들지 않는다. 실제로 동작하는 웹 앱은 이 견본이 아니라
 웹 디자인 템플릿(React + Tailwind)을 직접 쓴다.
+내용은 견본 맨 아래 스크립트의 `DATA` 한 곳 — 글은 `{ ko, en }` 짝, 화면 문구는 `I18N`. 상단바 「한국어 · English」
+전환은 `?lang=en` · 브라우저 저장값을 따른다.
 
 | 파일 | `--deck` 이름 | 용도 |
 |---|---|---|
-| `board-manage.html` | `manage` | 관리보드 (웹 템플릿 앱 셸 · 지표 · 과제 표 · 상태 분포 · 일정) |
+| `board-manage.html` | `manage` | 관리보드 (웹 템플릿 앱 셸 · 조치 필요 · 이번 주 마감 · 지표 → 과제 표 → 일정 · 한국어/English 전환) |
 
 #### 보관 양식 — `assets/archive/`
 

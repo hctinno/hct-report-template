@@ -8,6 +8,13 @@
 .hb-shell { display: grid; grid-template-columns: var(--layout-sidebar-width, 240px) minmax(0, 1fr); min-height: 100vh;
             background: var(--color-bg-canvas); color: var(--color-text-primary) }
 
+/* 본문으로 건너뛰기 — 평소 숨고 Tab 첫 입력에 나타난다(원본 「8」) */
+.hb-skip { position: fixed; top: 8px; left: 8px; z-index: 60; padding: 8px 12px; border-radius: 6px;
+           background: var(--color-accent-solid); color: var(--color-text-inverse); font-size: 0.8125rem; font-weight: 600;
+           text-decoration: none; transform: translateY(-200%) }
+.hb-skip:focus { transform: none }
+.hb-page:focus { outline: none }
+
 /* 사이드바 — 머리(로고 48px) · 탐색 그룹 · 맨 아래 사용자 */
 .hb-side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column;
            background: var(--color-sidebar-bg); border-right: 1px solid var(--color-sidebar-border) }
@@ -24,85 +31,172 @@
 .hb-side nav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px }
 .hb-count { margin-left: auto; font-size: 0.6875rem; font-weight: 700; color: var(--color-sidebar-badge-fg);
             background: var(--color-sidebar-badge-bg); border-radius: 9999px; padding: 0 6px; line-height: 1rem }
+.hb-count:empty { display: none }
+.hb-count--plain { font-weight: 500; color: var(--color-sidebar-fg-subtle); background: none; padding: 0 }
 .hb-user { display: flex; align-items: center; gap: 8px; padding: 12px; border-top: 1px solid var(--color-sidebar-border);
            font-size: 0.8125rem; color: var(--color-sidebar-fg-muted) }
 .hb-avatar { width: 24px; height: 24px; border-radius: 9999px; display: grid; place-items: center; font-size: 0.6875rem;
              font-weight: 600; background: var(--color-accent-subtle); color: var(--color-accent-text) }
+.hb-nav-scrim[hidden] { display: none }
 
-/* 상단바 — 경로 · 검색 단추 · 알림 */
+/* 상단바 — 경로 · 검색 단추 · 언어 · 알림 */
 .hb-top { position: sticky; top: 0; z-index: 30; height: var(--layout-topbar-height, 48px); display: flex; align-items: center; gap: 12px;
           padding: 0 12px 0 8px; background: var(--color-bg-surface); border-bottom: 1px solid var(--color-border-subtle) }
-.hb-crumb { display: flex; align-items: center; gap: 4px; font-size: 0.8125rem; color: var(--color-text-tertiary); min-width: 0 }
-.hb-crumb b { font-weight: 500; color: var(--color-text-primary) }
+.hb-crumb { display: flex; align-items: center; gap: 4px; font-size: 0.8125rem; color: var(--color-text-tertiary); min-width: 0;
+            white-space: nowrap; overflow: hidden }
+.hb-crumb b { font-weight: 500; color: var(--color-text-primary); overflow: hidden; text-overflow: ellipsis }
 .hb-crumb i { font-style: normal; color: var(--color-text-disabled) }
 .hb-search { margin-left: auto; width: 280px; height: 32px; display: flex; align-items: center; justify-content: space-between;
              padding: 0 8px; border: 1px solid var(--color-border-default); border-radius: 6px; background: var(--color-bg-sunken);
-             font-size: 0.8125rem; color: var(--color-text-tertiary) }
+             font-size: 0.8125rem; color: var(--color-text-tertiary); flex-shrink: 1; min-width: 0 }
+.hb-search:hover { background: var(--color-bg-hover) }
 .hb-search kbd { font: inherit; font-size: 0.6875rem; border: 1px solid var(--color-border-default); border-radius: 3px;
                  background: var(--color-bg-surface); padding: 0 4px }
-.hb-iconbtn { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 6px; color: var(--color-text-secondary);
-              background: none; border: 0; position: relative }
+.hb-lang { flex-shrink: 0 }
+.hb-iconbtn { width: 32px; height: 32px; flex-shrink: 0; display: grid; place-items: center; border-radius: 6px; color: var(--color-text-secondary);
+              background: none; border: 0; position: relative; cursor: pointer }
+.hb-iconbtn:hover { background: var(--color-bg-hover); color: var(--color-text-primary) }
 .hb-iconbtn svg { width: 16px; height: 16px }
 .hb-iconbtn .hb-dot { position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 9999px; background: var(--color-danger-solid) }
 .hb-menu { display: none }
 
 /* 본문 — 여백 24×20 · 최대 폭 1440 */
 .hb-main { min-width: 0 }
-.hb-page { max-width: var(--layout-content-max-width, 1440px); padding: 20px 24px 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px }
-.hct-widget { min-width: 0 }
+.hb-page { max-width: var(--layout-content-max-width, 1440px); padding: 20px 24px 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px }
+.hb-page > .hct-page-head { margin-bottom: 4px }
+.hct-widget { min-width: 0; scroll-margin-top: 64px }
+#hb-banner:empty { display: none }
 
-/* 배치 — 지표 4칸 · 위젯 두 칸 · 전체 폭 */
+/* 배치 — 지표 4칸 → 조치 필요 · 이번 주 마감 두 칸 → 과제 표 → 일정 */
 .hb-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px }
-.hb-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px }
-.hb-row--wide { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) }
+.hb-metrics > .hct-metric { display: flex; flex-direction: column; justify-content: flex-start }
+.hb-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start }
 .hb-scroll { overflow-x: auto }
+.hb-scroll > .hct-table { min-width: 680px }
+.hb-scroll > .hct-table td { padding-block: 6px }
+.hct-table td.hct-num, .hct-table td .hct-badge { white-space: nowrap }
 .hb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+a.hct-metric { display: block; text-decoration: none }
+a.hct-metric:hover { border-color: var(--color-border-strong); background-color: var(--color-bg-hover) }
 
-/* 보드용 작은 그림 — 진행 막대 · 상태 분포 막대 · 할 일 목록 · 일정 */
+/* 위젯 머리 — 제목 옆 필터가 좁으면 아래로 */
+.hb-head-wrap { flex-wrap: wrap }
+.hb-filter { max-width: 100%; overflow-x: auto }
+.hb-filter .hct-segmented__tab { white-space: nowrap }
+.hb-tab-n { font-variant-numeric: tabular-nums; color: var(--color-text-tertiary) }
+.hb-dist { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 0 12px 12px }
+
+/* 글자처럼 보이는 단추 — 과제 이름(누르면 상세) */
+.hb-link { padding: 0; border: 0; background: none; font: inherit; color: var(--color-text-primary); text-align: left; cursor: pointer;
+           text-decoration: underline; text-decoration-color: var(--color-border-default); text-underline-offset: 3px }
+.hb-link:hover { color: var(--color-text-link); text-decoration-color: currentColor }
+.hb-muted { color: var(--color-text-secondary) }
+.hct-table td.is-late { color: var(--color-danger-text); font-weight: 600 }
+
+/* 보드용 작은 그림 — 진행 막대 · 상태 분포 막대 · 목록 · 일정 */
 .hb-prog { display: flex; align-items: center; gap: 8px; min-width: 120px }
 .hb-prog i { flex: 1 1 auto; height: 6px; border-radius: 9999px; background: var(--color-bg-sunken); overflow: hidden; display: block }
 .hb-prog i b { display: block; height: 100%; width: var(--w); background: var(--color-info-solid); border-radius: 9999px }
 .hb-prog i b.is-warn { background: var(--color-warning-solid) }
 .hb-prog i b.is-danger { background: var(--color-danger-solid) }
 .hb-prog i b.is-done { background: var(--color-success-solid) }
+.hb-prog i b.is-review { background: var(--color-review-solid) }
+.hb-prog i b.is-todo { background: var(--color-neutral-solid) }
 .hb-prog span { font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--color-text-secondary); min-width: 32px; text-align: right }
-.hb-stack { display: flex; height: 12px; border-radius: 3px; overflow: hidden; gap: 2px }
+.hb-prog--bare { margin-top: 8px; min-width: 0 }
+.hb-stack { display: flex; flex: 1 1 240px; height: 8px; border-radius: 3px; overflow: hidden; gap: 2px; min-width: 160px }
 .hb-stack b { display: block; width: var(--w) }
-.hb-stack .s-todo { background: var(--color-neutral-solid) } .hb-stack .s-prog { background: var(--color-info-solid) }
-.hb-stack .s-rev { background: var(--color-review-solid) } .hb-stack .s-block { background: var(--color-danger-solid) }
-.hb-stack .s-done { background: var(--color-success-solid) } .hb-stack .s-warn { background: var(--color-warning-solid) }
-.hb-legend { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px }
-.hb-legend li { display: flex; align-items: center; gap: 8px; font-size: 0.8125rem; color: var(--color-text-secondary) }
+.s-todo { background: var(--color-neutral-solid) } .s-inProgress { background: var(--color-info-solid) }
+.s-inReview { background: var(--color-review-solid) } .s-blocked { background: var(--color-danger-solid) }
+.s-done { background: var(--color-success-solid) } .s-warning { background: var(--color-warning-solid) }
+.hb-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 12px }
+.hb-legend li { display: flex; align-items: center; gap: 4px; font-size: 0.75rem; color: var(--color-text-secondary) }
 .hb-legend li i { width: 8px; height: 8px; border-radius: 2px; display: block }
-.hb-legend li b { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-text-primary) }
-.hb-todo { list-style: none; margin: 0; padding: 0 }
-.hb-todo li { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0;
-              border-bottom: 1px solid var(--color-border-subtle); font-size: 0.875rem }
-.hb-todo li:last-child { border-bottom: 0 }
-.hb-todo time { font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--color-text-tertiary) }
-.hb-todo p { margin: 0 }
-.hb-todo small { display: block; font-size: 0.75rem; color: var(--color-text-tertiary) }
-.hb-gantt { display: grid; font-size: 0.75rem; min-width: 640px }
-.hb-g-row { display: grid; grid-template-columns: 160px repeat(8, minmax(0, 1fr)); align-items: center; border-bottom: 1px solid var(--color-border-subtle) }
-.hb-g-row > span { padding: 8px }
-.hb-g-head > span { color: var(--color-text-tertiary); font-variant-numeric: tabular-nums }
-.hb-g-name { font-size: 0.8125rem; color: var(--color-text-primary) }
-.hb-g-bar { grid-column: var(--c); padding: 8px 2px !important }
-.hb-g-bar i { display: block; height: 10px; border-radius: 3px; background: var(--color-info-solid) }
-.hb-g-bar i.is-done { background: var(--color-success-solid) }
-.hb-g-bar i.is-plan { background: var(--color-neutral-solid) }
+.hb-legend li b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-text-primary) }
 
-/* 1024px 미만 — 사이드바는 겹쳐 여는 서랍(여기서는 숨김), 상단바에 메뉴 단추 */
+/* 조치 필요 목록 — 이름 · 막힌 이유 · 다음 행동 | 상태 · 마감 */
+.hb-list { list-style: none; margin: 0; padding: 0 }
+.hb-list li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--color-border-subtle) }
+.hb-list li:first-child { padding-top: 4px }
+.hb-list li:last-child { border-bottom: 0; padding-bottom: 0 }
+.hb-list-main { min-width: 0; display: grid; gap: 2px; font-size: 0.875rem; font-weight: 500 }
+.hb-list-main small { font-size: 0.75rem; font-weight: 400; color: var(--color-text-secondary) }
+.hb-list-main .hb-next { color: var(--color-text-tertiary) }
+.hb-list-main .hb-next b { font-weight: 600; color: var(--color-text-secondary) }
+.hb-list-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0 }
+.hb-due { font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--color-text-tertiary); white-space: nowrap }
+.hb-due.is-soon { color: var(--color-warning-text); font-weight: 600 }
+.hb-due.is-late { color: var(--color-danger-text); font-weight: 600 }
+
+/* 이번 주 마감 — 날짜 · 남은 날 | 할 일 | 상태 */
+.hb-todo { list-style: none; margin: 0; padding: 0 }
+.hb-todo li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0;
+              border-bottom: 1px solid var(--color-border-subtle); font-size: 0.875rem }
+.hb-todo li:first-child { padding-top: 0 }
+.hb-todo li:last-child { border-bottom: 0; padding-bottom: 0 }
+.hb-todo time { font-size: 0.8125rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-text-primary) }
+.hb-todo time small { display: block; font-size: 0.6875rem; font-weight: 500; color: var(--color-text-tertiary) }
+.hb-todo li.is-late time, .hb-todo li.is-late time small { color: var(--color-danger-text) }
+.hb-todo li.is-today time small { color: var(--color-accent-text) }
+.hb-todo p { margin: 0; min-width: 0 }
+.hb-todo small { display: block; font-size: 0.75rem; color: var(--color-text-tertiary) }
+
+/* 일정 — 이름 칸 240 · 주 칸 8 · 기준일 세로선 */
+.hb-gantt { --name-w: 240px; position: relative; display: grid; font-size: 0.75rem; min-width: 720px; padding-bottom: 20px }
+.hb-g-row { display: grid; grid-template-columns: var(--name-w) minmax(0, 1fr); align-items: center; border-bottom: 1px solid var(--color-border-subtle) }
+.hb-g-row:last-of-type { border-bottom: 0 }
+.hb-g-head { border-bottom-color: var(--color-border-default) }
+.hb-g-weeks { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); color: var(--color-text-tertiary); font-variant-numeric: tabular-nums }
+.hb-g-weeks span { box-sizing: border-box; height: 32px; padding: 8px 4px; border-left: 1px solid var(--color-border-subtle) }
+.hb-g-name { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px 8px 0; font-size: 0.8125rem; min-width: 0 }
+.hb-g-name .hb-link { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.hb-g-track { position: relative; height: 36px; background: linear-gradient(to right, var(--color-border-subtle) 1px, transparent 1px) 0 0 / 12.5% 100% }
+.hb-g-bar { position: absolute; top: 12px; left: var(--l); right: var(--r); height: 12px }
+.hb-g-bar i { display: block; height: 100%; border-radius: 3px; background: var(--color-info-solid) }
+.hb-g-bar i.is-done { background: var(--color-success-solid) }
+.hb-g-bar i.is-todo { background: var(--color-neutral-solid) }
+.hb-g-bar i.is-danger { background: var(--color-danger-solid) }
+.hb-g-bar i.is-warn { background: var(--color-warning-solid) }
+.hb-g-bar i.is-review { background: var(--color-review-solid) }
+.hb-g-now { position: absolute; top: 32px; bottom: 20px; width: 2px; pointer-events: none; background: var(--color-accent-solid);
+            left: calc(var(--name-w) + (100% - var(--name-w)) * var(--now)) }
+.hb-g-now b { position: absolute; bottom: -20px; left: 1px; transform: translateX(-50%); padding: 0 4px; border-radius: 3px;
+              font-size: 0.6875rem; line-height: 1rem; font-weight: 600; color: var(--color-text-inverse); background: var(--color-accent-solid); white-space: nowrap }
+
+/* 상세 서랍 — 속성 목록(라벨 92px · 원본 「6」 우측 패널) · 상태 변경 */
+.hb-overlay[hidden] { display: none }
+.hb-overlay .hct-scrim { z-index: 40 }
+.hb-overlay .hct-drawer { z-index: 41 }
+.hct-toast-region { z-index: 50 }
+.hb-props { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px 12px; margin: 0 0 20px; align-items: center }
+.hb-props dt { font-size: 0.75rem; color: var(--color-text-tertiary) }
+.hb-props dd { margin: 0; font-size: 0.8125rem; color: var(--color-text-primary); min-width: 0 }
+.hb-field { display: block; margin-bottom: 4px }
+
+/* 1024px 미만 — 사이드바는 겹쳐 여는 서랍, 상단바에 메뉴 단추 */
 @media (max-width: 1023px) {
   .hb-shell { grid-template-columns: minmax(0, 1fr) }
-  .hb-side { display: none }
+  .hb-side { position: fixed; z-index: 45; left: 0; width: var(--layout-sidebar-width, 240px); transform: translateX(-100%);
+             visibility: hidden; transition: transform var(--duration-fast, 150ms) ease-out }
+  .hb-shell.is-nav-open .hb-side { transform: none; visibility: visible; box-shadow: var(--shadow-overlay) }
+  .hb-nav-scrim { position: fixed; inset: 0; z-index: 44; background: var(--color-bg-overlay) }
   .hb-menu { display: grid }
   .hb-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-  .hb-row, .hb-row--wide { grid-template-columns: minmax(0, 1fr) }
+  .hb-search { width: 200px }
 }
 @media (max-width: 767px) {
   .hb-search { display: none }
+  .hb-lang { margin-left: auto }
   .hb-page { padding: 16px 16px 40px }
-  .hb-metrics { grid-template-columns: minmax(0, 1fr) }
+  .hb-row { grid-template-columns: minmax(0, 1fr) }
   .hct-page-head { flex-wrap: wrap }
+  .hct-page-head__actions { flex-wrap: wrap }
 }
+@media (max-width: 479px) {
+  .hb-crumb-up, .hb-crumb i { display: none }
+  .hb-top { gap: 8px }
+  .hb-todo li { grid-template-columns: 52px minmax(0, 1fr); }
+  .hb-gantt { --name-w: 184px }
+  .hb-todo li > .hct-badge { grid-column: 2; justify-self: start }
+}
+@media (prefers-reduced-motion: reduce) { .hb-side { transition: none } }

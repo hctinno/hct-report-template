@@ -4,165 +4,492 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AX 과제 관리보드</title>
-<!-- 관리보드 — HCT 웹 디자인 템플릿 v2.1.0 명세로 짠 한 파일 현황판.
+<!-- 관리보드 — HCT 웹 디자인 템플릿 v2.1.0 명세로 짠 한 파일 현황판. 한국어 · 영어 전환.
      blue-report.css : 서체(Pretendard) · 회사 로고 자리(.br-mark)
      hct-web.css     : 웹 디자인 템플릿 원본에서 뽑은 토큰 · 부품(생성 파일 — 손대지 않는다)
      hct-board.css   : 원본 「6. 앱 셸」 표를 옮긴 셸 · 보드 배치
-     부품은 웹 템플릿 DESIGN.md 「7. 부품 규격」 카드의 순수 HTML 을 그대로 쓴다(hct- 클래스).
-     상태 색은 이름으로 정한다 — 대기 회색 · 진행중 파랑 · 검토중 보라 · 차단 빨강 · 완료 초록 · 주의 주황.
+     짜임(원본 「6」 대시보드 순서를 이 보드 쓰임에 맞춤):
+       페이지 머리 → 알림 띠(차단 · 지연이 있을 때만) → 지표 4칸 → 조치 필요 · 이번 주 마감 → 과제 표(필터 · 상태 분포) → 일정
+     내용은 맨 아래 스크립트의 DATA 한 곳에 있다. 숫자(메뉴 배지 · 지표 · 알림 띠 · 분포)는 모두 DATA 에서 계산한다 —
+     같은 숫자가 화면 안에서 두 값으로 보이지 않게. 글은 { ko, en } 두 벌로 적는다. 화면 고정 문구는 I18N 에 있다.
+     상태 이름은 원본 §2-3 그대로 — todo 대기 · inProgress 진행중 · inReview 검토중 · blocked 차단됨 · done 완료 · warning 주의.
      문구 · 수치는 사용법 견본(가상)이다. 실제 내용으로 바꾼다. 문체는 개조식. -->
 <link rel="stylesheet" href="blue-report.css">
 <link rel="stylesheet" href="hct-web.css">
 <link rel="stylesheet" href="hct-board.css">
 </head>
 <body>
+<a class="hb-skip" href="#main" data-t="skip">본문으로 건너뛰기</a>
 <div class="hb-shell">
 
-  <aside class="hb-side" aria-label="탐색">
+  <aside class="hb-side" id="hb-nav" aria-label="탐색" data-t-aria="nav">
     <div class="hb-side-head">
       <div class="br-mark" data-on="dark"><!-- 로고 자리: apply_brand.py 가 brand.json 의 logo(흰색 · 짙은 사이드바용)로 교체한다 --><span class="br-wordmark">COMPANY NAME</span></div>
-      <span class="hb-env">운영</span>
+      <span class="hb-env" data-t="env">운영</span>
     </div>
     <nav class="hct-sidebar">
-      <p class="hb-group">현황</p>
+      <p class="hb-group" data-t="navNow">현황</p>
       <ul>
-        <li><a class="hct-nav-item" href="#top" aria-current="page">대시보드</a></li>
-        <li><a class="hct-nav-item" href="#tasks">과제 8건</a></li>
-        <li><a class="hct-nav-item" href="#plan">일정</a></li>
+        <li><a class="hct-nav-item" href="#main" aria-current="page"><span data-t="navDash">대시보드</span></a></li>
+        <li><a class="hct-nav-item" href="#act"><span data-t="navAct">조치 필요</span><span class="hb-count" data-count="act"></span></a></li>
+        <li><a class="hct-nav-item" href="#week"><span data-t="navWeek">이번 주 마감</span><span class="hb-count hb-count--plain" data-count="week"></span></a></li>
       </ul>
-      <p class="hb-group">점검</p>
+      <p class="hb-group" data-t="navWork">과제</p>
       <ul>
-        <li><a class="hct-nav-item" href="#open">미확정 항목<span class="hb-count">12</span></a></li>
-        <li><a class="hct-nav-item" href="#review">검토 대기</a></li>
+        <li><a class="hct-nav-item" href="#tasks"><span data-t="navTasks">과제 목록</span><span class="hb-count hb-count--plain" data-count="tasks"></span></a></li>
+        <li><a class="hct-nav-item" href="#plan"><span data-t="navPlan">일정</span></a></li>
       </ul>
     </nav>
-    <div class="hb-user"><span class="hb-avatar">AX</span>AX 추진팀</div>
+    <div class="hb-user"><span class="hb-avatar">AX</span><span data-t="team">AX 추진팀</span></div>
   </aside>
+  <div class="hb-nav-scrim" hidden></div>
 
   <div class="hb-main">
     <header class="hb-top">
-      <button type="button" class="hb-iconbtn hb-menu" aria-label="메뉴 열기"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
-      <div class="hb-crumb"><span>관리보드</span><i>/</i><b>대시보드</b></div>
-      <div class="hb-search" role="button" tabindex="0">검색<kbd>⌘K</kbd></div>
-      <button type="button" class="hb-iconbtn" aria-label="알림 3건"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 7a4 4 0 0 1 8 0v3l1 2H3l1-2zM6.5 14h3"/></svg><span class="hb-dot"></span></button>
+      <button type="button" class="hb-iconbtn hb-menu" aria-label="메뉴 열기" data-t-aria="menu" aria-controls="hb-nav" aria-expanded="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
+      <div class="hb-crumb"><span class="hb-crumb-up" data-t="crumbRoot">관리보드</span><i>/</i><b data-t="navDash">대시보드</b></div>
+      <div class="hb-search" role="button" tabindex="0"><span data-t="search">검색</span><kbd>⌘K</kbd></div>
+      <div class="hct-segmented hct-segmented--sm hb-lang" role="tablist" aria-label="언어 · Language">
+        <button type="button" role="tab" class="hct-segmented__tab" data-lang="ko" aria-selected="true" lang="ko">한국어</button>
+        <button type="button" role="tab" class="hct-segmented__tab" data-lang="en" aria-selected="false" lang="en">English</button>
+      </div>
+      <button type="button" class="hb-iconbtn" aria-label="알림" data-t-aria="alerts"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 7a4 4 0 0 1 8 0v3l1 2H3l1-2zM6.5 14h3"/></svg><span class="hb-dot"></span></button>
     </header>
 
-    <main class="hb-page" id="top">
+    <main class="hb-page" id="main" tabindex="-1">
       <header class="hct-page-head">
-        <div><h1 class="hct-page-head__title">AX 과제 관리보드</h1><p class="hct-page-head__desc">2026년 4분기 · 기준일 11.20 · 과제 8건 · 담당 5개 팀</p></div>
+        <div><h1 class="hct-page-head__title" data-t="title">AX 과제 관리보드</h1><p class="hct-page-head__desc" id="hb-desc"></p></div>
         <div class="hct-page-head__actions">
-          <div class="hct-segmented" role="tablist" aria-label="기간">
-            <button type="button" role="tab" aria-selected="true" class="hct-segmented__tab">이번 주</button>
-            <button type="button" role="tab" aria-selected="false" class="hct-segmented__tab">이번 달</button>
-            <button type="button" role="tab" aria-selected="false" class="hct-segmented__tab">분기</button>
+          <div class="hct-segmented" role="tablist" aria-label="기간" data-t-aria="period" id="hb-period">
+            <button type="button" role="tab" aria-selected="true" class="hct-segmented__tab" data-t="pWeek">이번 주</button>
+            <button type="button" role="tab" aria-selected="false" class="hct-segmented__tab" data-t="pMonth">이번 달</button>
+            <button type="button" role="tab" aria-selected="false" class="hct-segmented__tab" data-t="pQuarter">분기</button>
           </div>
-          <button type="button" class="hct-btn hct-btn--primary">주간 보고 내보내기</button>
+          <button type="button" class="hct-btn hct-btn--primary" id="hb-export" data-t="export">주간 보고 내보내기</button>
         </div>
       </header>
 
-      <div class="hct-banner hct-banner--warning" role="status">
-        <span class="hct-banner__icon" aria-hidden="true">!</span>
-        <div><div class="hct-banner__title">기한 지난 회신 3건</div><div class="hct-banner__body">설비 가동 정의 회신 · 마감 11.18 경과 — 담당 팀 확인 필요</div></div>
-      </div>
+      <div id="hb-banner"></div>
 
-      <section class="hb-metrics" aria-label="지표">
-        <button type="button" class="hct-metric">
-          <div class="hct-metric__head"><span class="hct-metric__label">진행 과제</span><span class="hct-badge hct-badge--info hct-badge--sm">진행중</span></div>
-          <div class="hct-metric__main"><span class="hct-metric__value">8</span><span class="hct-metric__unit">건</span></div>
-        </button>
-        <button type="button" class="hct-metric">
-          <div class="hct-metric__head"><span class="hct-metric__label">이번 주 마감</span></div>
-          <div class="hct-metric__main"><span class="hct-metric__value">5</span><span class="hct-metric__unit">건</span></div>
-        </button>
-        <button type="button" class="hct-metric hct-metric--warn">
-          <div class="hct-metric__head"><span class="hct-metric__label">미확정 항목</span><span class="hct-badge hct-badge--warning hct-badge--sm">주의</span></div>
-          <div class="hct-metric__main"><span class="hct-metric__value">12</span><span class="hct-metric__unit">건 · 지난주 15</span></div>
-        </button>
-        <button type="button" class="hct-metric hct-metric--danger">
-          <div class="hct-metric__head"><span class="hct-metric__label">차단 과제</span><span class="hct-badge hct-badge--danger hct-badge--sm">차단됨</span></div>
-          <div class="hct-metric__main"><span class="hct-metric__value">2</span><span class="hct-metric__unit">건</span></div>
-        </button>
+      <section class="hb-metrics" aria-label="지표" data-t-aria="metrics" id="hb-metrics">
+        <div class="hct-metric"><div class="hct-skeleton hct-skeleton--line"></div><div class="hct-skeleton hct-skeleton--line hct-skeleton--last"></div></div>
+        <div class="hct-metric"><div class="hct-skeleton hct-skeleton--line"></div><div class="hct-skeleton hct-skeleton--line hct-skeleton--last"></div></div>
+        <div class="hct-metric"><div class="hct-skeleton hct-skeleton--line"></div><div class="hct-skeleton hct-skeleton--line hct-skeleton--last"></div></div>
+        <div class="hct-metric"><div class="hct-skeleton hct-skeleton--line"></div><div class="hct-skeleton hct-skeleton--line hct-skeleton--last"></div></div>
       </section>
 
-      <div class="hb-row hb-row--wide">
-        <section class="hct-widget" id="tasks">
-          <div class="hct-widget__head"><div><h2 class="hct-widget__title">과제 8건</h2><p class="hct-widget__desc">진행률 · 상태 · 다음 행동</p></div></div>
-          <div class="hct-widget__body hb-scroll">
-            <table class="hct-table">
-              <thead><tr><th scope="col">과제</th><th scope="col">담당</th><th scope="col">상태</th><th scope="col">진행률</th><th scope="col" class="hct-num">마감</th><th scope="col">다음 행동</th></tr></thead>
-              <tbody>
-                <tr><td>설비 가동 모니터링 시범</td><td>생산기술팀</td><td><span class="hct-badge hct-badge--info">진행중</span></td><td><span class="hb-prog"><i><b style="--w: 55%"></b></i><span>55%</span></span></td><td class="hct-num">12.12</td><td>현장 실사 2곳</td></tr>
-                <tr><td>AI 서비스 비용 통제</td><td>경영기획팀</td><td><span class="hct-badge hct-badge--review">검토중</span></td><td><span class="hb-prog"><i><b style="--w: 70%"></b></i><span>70%</span></span></td><td class="hct-num">11.28</td><td>계정 정리안 결재</td></tr>
-                <tr><td>규제 · 인정 대응 점검</td><td>품질보증팀</td><td><span class="hct-badge hct-badge--danger">차단됨</span></td><td><span class="hb-prog"><i><b class="is-danger" style="--w: 30%"></b></i><span>30%</span></span></td><td class="hct-num">12.05</td><td>법무 검토 일정 확보</td></tr>
-                <tr><td>기술이전 후보 정리</td><td>연구기획팀</td><td><span class="hct-badge hct-badge--info">진행중</span></td><td><span class="hb-prog"><i><b style="--w: 40%"></b></i><span>40%</span></span></td><td class="hct-num">12.19</td><td>후보 3건 비교표</td></tr>
-                <tr><td>후보 기술 실증</td><td>연구기획팀</td><td><span class="hct-badge">대기</span></td><td><span class="hb-prog"><i><b style="--w: 10%"></b></i><span>10%</span></span></td><td class="hct-num">12.26</td><td>실증 범위 확정</td></tr>
-                <tr><td>조직 · 역량 · 사내 소통</td><td>인사팀</td><td><span class="hct-badge hct-badge--success">완료</span></td><td><span class="hb-prog"><i><b class="is-done" style="--w: 100%"></b></i><span>100%</span></span></td><td class="hct-num">11.14</td><td>결과 공유 완료</td></tr>
-                <tr><td>데이터 등급 기준</td><td>정보보안팀</td><td><span class="hct-badge hct-badge--warning">주의</span></td><td><span class="hb-prog"><i><b class="is-warn" style="--w: 45%"></b></i><span>45%</span></span></td><td class="hct-num">11.27</td><td>자료소유조직 지정</td></tr>
-                <tr><td>사업기회 관찰</td><td>사업개발팀</td><td><span class="hct-badge hct-badge--danger">차단됨</span></td><td><span class="hb-prog"><i><b class="is-danger" style="--w: 15%"></b></i><span>15%</span></span></td><td class="hct-num">12.30</td><td>담당자 지정 필요</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section class="hct-widget">
-          <div class="hct-widget__head"><div><h2 class="hct-widget__title">상태 분포</h2><p class="hct-widget__desc">과제 8건 기준</p></div></div>
-          <div class="hct-widget__body">
-            <div class="hb-stack" role="img" aria-label="진행중 2 · 검토중 1 · 주의 1 · 차단됨 2 · 대기 1 · 완료 1">
-              <b class="s-prog" style="--w: 25%"></b><b class="s-rev" style="--w: 12.5%"></b><b class="s-warn" style="--w: 12.5%"></b><b class="s-block" style="--w: 25%"></b><b class="s-todo" style="--w: 12.5%"></b><b class="s-done" style="--w: 12.5%"></b>
-            </div>
-            <ul class="hb-legend">
-              <li><i style="background: var(--color-info-solid)"></i>진행중<b>2</b></li>
-              <li><i style="background: var(--color-review-solid)"></i>검토중<b>1</b></li>
-              <li><i style="background: var(--color-warning-solid)"></i>주의<b>1</b></li>
-              <li><i style="background: var(--color-danger-solid)"></i>차단됨<b>2</b></li>
-              <li><i style="background: var(--color-neutral-solid)"></i>대기<b>1</b></li>
-              <li><i style="background: var(--color-success-solid)"></i>완료<b>1</b></li>
-            </ul>
-          </div>
-        </section>
-      </div>
-
       <div class="hb-row">
-        <section class="hct-widget" id="open">
-          <div class="hct-widget__head"><div><h2 class="hct-widget__title">이번 주 할 일 · 11.24 – 11.28</h2><p class="hct-widget__desc">마감 순 · 5건</p></div></div>
-          <div class="hct-widget__body">
-            <ul class="hb-todo">
-              <li><time>11.24</time><p>그룹장 대면 요청<small>AX 추진팀 · 일정 조율</small></p><span class="hct-badge hct-badge--info">진행중</span></li>
-              <li><time>11.25</time><p>설비 가동 정의 회신 독촉<small>생산기술팀 · 마감 경과</small></p><span class="hct-badge hct-badge--danger">차단됨</span></li>
-              <li><time>11.26</time><p>현장 실사 2곳<small>생산기술팀 · 청주 · 오창</small></p><span class="hct-badge">대기</span></li>
-              <li><time>11.27</time><p>데이터 등급 기준 초안<small>정보보안팀</small></p><span class="hct-badge hct-badge--warning">주의</span></li>
-              <li><time>11.28</time><p>비용 통제 계정 정리안 결재<small>경영기획팀</small></p><span class="hct-badge hct-badge--review">검토중</span></li>
-            </ul>
-          </div>
+        <section class="hct-widget" id="act" aria-labelledby="act-t">
+          <div class="hct-widget__head"><div><h2 class="hct-widget__title" id="act-t"></h2><p class="hct-widget__desc" data-t="actDesc">차단 · 주의 과제 — 막힌 이유와 다음 행동</p></div></div>
+          <div class="hct-widget__body" id="hb-act"><div class="hct-skeleton hct-skeleton--line"></div><div class="hct-skeleton hct-skeleton--line"></div><div class="hct-skeleton hct-skeleton--line hct-skeleton--last"></div></div>
         </section>
-
-        <section class="hct-widget" id="review">
-          <div class="hct-widget__head"><div><h2 class="hct-widget__title">검토 대기</h2><p class="hct-widget__desc">결재 · 회신이 필요한 항목</p></div></div>
-          <div class="hct-widget__body">
-            <div class="hct-empty hct-empty--sm">
-              <div class="hct-empty__icon" aria-hidden="true">✓</div>
-              <p class="hct-empty__title">검토 대기 항목 없음</p>
-              <p class="hct-empty__desc">새 결재 요청이 들어오면 여기에 표시</p>
-            </div>
-          </div>
+        <section class="hct-widget" id="week" aria-labelledby="week-t">
+          <div class="hct-widget__head"><div><h2 class="hct-widget__title" id="week-t"></h2><p class="hct-widget__desc" data-t="weekDesc">마감 순 · 지난 마감은 맨 위</p></div></div>
+          <div class="hct-widget__body" id="hb-week"><div class="hct-skeleton hct-skeleton--line"></div><div class="hct-skeleton hct-skeleton--line"></div><div class="hct-skeleton hct-skeleton--line hct-skeleton--last"></div></div>
         </section>
       </div>
 
-      <section class="hct-widget" id="plan">
-        <div class="hct-widget__head"><div><h2 class="hct-widget__title">일정 · 11월 – 12월</h2><p class="hct-widget__desc">주 단위 · 초록 완료 · 파랑 진행 · 회색 계획</p></div></div>
-        <div class="hct-widget__body hb-scroll">
-          <div class="hb-gantt">
-            <div class="hb-g-row hb-g-head"><span></span><span>11.03</span><span>11.10</span><span>11.17</span><span>11.24</span><span>12.01</span><span>12.08</span><span>12.15</span><span>12.22</span></div>
-            <div class="hb-g-row"><span class="hb-g-name">설비 가동 모니터링 시범</span><span class="hb-g-bar" style="--c: 3 / 8"><i></i></span></div>
-            <div class="hb-g-row"><span class="hb-g-name">AI 서비스 비용 통제</span><span class="hb-g-bar" style="--c: 2 / 6"><i></i></span></div>
-            <div class="hb-g-row"><span class="hb-g-name">규제 · 인정 대응 점검</span><span class="hb-g-bar" style="--c: 4 / 8"><i class="is-plan"></i></span></div>
-            <div class="hb-g-row"><span class="hb-g-name">조직 · 역량 · 사내 소통</span><span class="hb-g-bar" style="--c: 2 / 4"><i class="is-done"></i></span></div>
-            <div class="hb-g-row"><span class="hb-g-name">데이터 등급 기준</span><span class="hb-g-bar" style="--c: 3 / 6"><i></i></span></div>
-          </div>
+      <section class="hct-widget" id="tasks" aria-labelledby="tasks-t">
+        <div class="hct-widget__head hb-head-wrap">
+          <div><h2 class="hct-widget__title" id="tasks-t"></h2><p class="hct-widget__desc" data-t="tasksDesc">상태 · 진행률 · 마감 · 다음 행동 — 과제 이름을 누르면 상세</p></div>
+          <div class="hb-filter" id="hb-filter-wrap"><div class="hct-segmented hct-segmented--sm" role="tablist" aria-label="상태 필터" data-t-aria="filter" id="hb-filter"></div></div>
         </div>
+        <div class="hb-dist" id="hb-dist"></div>
+        <div class="hct-widget__body hb-scroll" id="hb-table"><div class="hct-skeleton hct-skeleton--line"></div><div class="hct-skeleton hct-skeleton--line"></div><div class="hct-skeleton hct-skeleton--line"></div><div class="hct-skeleton hct-skeleton--line"></div><div class="hct-skeleton hct-skeleton--line"></div><div class="hct-skeleton hct-skeleton--line hct-skeleton--last"></div></div>
+      </section>
+
+      <section class="hct-widget" id="plan" aria-labelledby="plan-t">
+        <div class="hct-widget__head"><div><h2 class="hct-widget__title" id="plan-t"></h2><p class="hct-widget__desc" data-t="planDesc">주 단위 · 막대 색은 상태 · 세로선은 기준일</p></div></div>
+        <div class="hct-widget__body hb-scroll" id="hb-gantt"></div>
       </section>
     </main>
   </div>
 </div>
+
+<!-- 상세 서랍 — 과제를 고르면 연다. [hidden] 을 감싼 칸이 지켜 준다(.hct-drawer 는 display:flex 라 [hidden] 을 이긴다) -->
+<div class="hb-overlay" id="hb-drawer" hidden>
+  <div class="hct-scrim" data-close></div>
+  <aside class="hct-drawer" role="dialog" aria-modal="true" aria-labelledby="hb-dr-title">
+    <div class="hct-drawer__head"><h2 class="hct-drawer__title" id="hb-dr-title"></h2><button type="button" class="hb-iconbtn hb-close" data-close aria-label="닫기" data-t-aria="close"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+    <div class="hct-drawer__body" id="hb-dr-body"></div>
+  </aside>
+</div>
+<div class="hct-toast-region" id="hb-toasts" aria-live="polite"></div>
+
+<script>
+/* ── 내용 — 이 한 곳만 바꾼다 ───────────────────────────────────────────
+   today : 기준일. 이번 주 · 지연 · 일정 세로선이 여기서 정해진다.
+   tasks : 과제. status 는 원본 §2-3 이름. note 는 막힌 이유 · 주의 사유(조치 필요 목록에 뜬다).
+   week  : 이번 주 할 일. task 는 tasks 의 id(없어도 된다). */
+const DATA = {
+  today: "2026-11-24",
+  quarter: { ko: "2026년 4분기", en: "Q4 2026" },
+  range: { from: "2026-11-02", weeks: 8 },
+  tasks: [
+    { id: "t1", status: "inProgress", progress: 55, due: "2026-12-12", start: "2026-11-09",
+      name: { ko: "설비 가동 모니터링 시범", en: "Equipment uptime monitoring pilot" },
+      owner: { ko: "생산기술팀", en: "Production Engineering" },
+      next: { ko: "현장 실사 2곳", en: "Site survey at 2 plants" } },
+    { id: "t2", status: "inReview", progress: 70, due: "2026-11-28", start: "2026-11-02",
+      name: { ko: "AI 서비스 비용 통제", en: "AI service cost control" },
+      owner: { ko: "경영기획팀", en: "Corporate Planning" },
+      next: { ko: "계정 정리안 결재", en: "Approve account clean-up plan" } },
+    { id: "t3", status: "blocked", progress: 30, due: "2026-12-04", start: "2026-11-16",
+      name: { ko: "규제 · 인정 대응 점검", en: "Regulatory & accreditation check" },
+      owner: { ko: "품질보증팀", en: "Quality Assurance" },
+      next: { ko: "법무 검토 일정 확보", en: "Book a legal review slot" },
+      note: { ko: "법무 검토 인력 미배정 · 2주째 대기", en: "No legal reviewer assigned · waiting 2 weeks" } },
+    { id: "t4", status: "inProgress", progress: 40, due: "2026-12-18", start: "2026-11-09",
+      name: { ko: "기술이전 후보 정리", en: "Tech-transfer shortlist" },
+      owner: { ko: "연구기획팀", en: "R&D Planning" },
+      next: { ko: "후보 3건 비교표", en: "Compare 3 candidates" } },
+    { id: "t5", status: "todo", progress: 10, due: "2026-12-24", start: "2026-11-30",
+      name: { ko: "후보 기술 실증", en: "Candidate technology validation" },
+      owner: { ko: "연구기획팀", en: "R&D Planning" },
+      next: { ko: "실증 범위 확정", en: "Fix validation scope" } },
+    { id: "t6", status: "done", progress: 100, due: "2026-11-13", start: "2026-11-02",
+      name: { ko: "조직 · 역량 · 사내 소통", en: "Org, skills & internal comms" },
+      owner: { ko: "인사팀", en: "HR" },
+      next: { ko: "결과 공유 완료", en: "Results shared" } },
+    { id: "t7", status: "warning", progress: 45, due: "2026-11-27", start: "2026-11-09",
+      name: { ko: "데이터 등급 기준", en: "Data classification standard" },
+      owner: { ko: "정보보안팀", en: "Information Security" },
+      next: { ko: "자료소유조직 지정", en: "Assign data owners" },
+      note: { ko: "부서 회신 2곳 지연 · 마감 3일 전", en: "2 departments late to reply · due in 3 days" } },
+    { id: "t8", status: "blocked", progress: 15, due: "2026-12-30", start: "2026-11-23",
+      name: { ko: "사업기회 관찰", en: "Business opportunity watch" },
+      owner: { ko: "사업개발팀", en: "Business Development" },
+      next: { ko: "담당자 지정", en: "Assign an owner" },
+      note: { ko: "담당자 미지정 · 그룹장 결정 필요", en: "No owner yet · needs group head decision" } }
+  ],
+  week: [
+    { date: "2026-11-18", status: "blocked", task: "t1",
+      title: { ko: "설비 가동 정의 회신", en: "Reply on uptime definition" },
+      who: { ko: "생산기술팀 · 1차 마감 경과", en: "Production Engineering · first deadline missed" } },
+    { date: "2026-11-24", status: "inProgress",
+      title: { ko: "그룹장 대면 보고", en: "Briefing to the group head" },
+      who: { ko: "AX 추진팀 · 차단 2건 결정 요청", en: "AX Office · decision on 2 blocked items" } },
+    { date: "2026-11-26", status: "todo", task: "t1",
+      title: { ko: "현장 실사 2곳", en: "Site survey at 2 plants" },
+      who: { ko: "생산기술팀 · 청주 · 오창", en: "Production Engineering · Cheongju, Ochang" } },
+    { date: "2026-11-27", status: "warning", task: "t7",
+      title: { ko: "데이터 등급 기준 초안", en: "Data classification draft" },
+      who: { ko: "정보보안팀", en: "Information Security" } },
+    { date: "2026-11-28", status: "inReview", task: "t2",
+      title: { ko: "비용 통제 계정 정리안 결재", en: "Sign-off on cost-control accounts" },
+      who: { ko: "경영기획팀", en: "Corporate Planning" } }
+  ]
+};
+
+/* ── 화면 고정 문구 — 한국어 · 영어 ─────────────────────────────────── */
+const I18N = {
+  ko: {
+    skip: "본문으로 건너뛰기", nav: "탐색", env: "운영", navNow: "현황", navDash: "대시보드", navAct: "조치 필요",
+    navWeek: "이번 주 마감", navWork: "과제", navTasks: "과제 목록", navPlan: "일정", team: "AX 추진팀",
+    menu: "메뉴 열기", crumbRoot: "관리보드", search: "검색", alerts: "알림", title: "AX 과제 관리보드",
+    period: "기간", pWeek: "이번 주", pMonth: "이번 달", pQuarter: "분기", export: "주간 보고 내보내기",
+    metrics: "지표", filter: "상태 필터", close: "닫기",
+    actDesc: "차단 · 주의 과제 — 막힌 이유와 다음 행동", weekDesc: "마감 순 · 지난 마감은 맨 위",
+    tasksDesc: "상태 · 진행률 · 마감 · 다음 행동 — 과제 이름을 누르면 상세", planDesc: "주 단위 · 막대 색은 상태 · 세로선은 기준일",
+    desc: (q, d, n, t) => `${q} · 기준일 ${d} · 과제 ${n}건 · 담당 ${t}개 팀`,
+    actTitle: n => `조치 필요 · ${n}건`, weekTitle: (a, b, n) => `이번 주 마감 · ${a} – ${b} · ${n}건`,
+    tasksTitle: n => `과제 ${n}건`, planTitle: (a, b) => `일정 · ${a} – ${b}`,
+    unit: "건", all: "전체",
+    mBlocked: "차단 과제", mWeek: "이번 주 마감", mActive: "진행 과제", mProgress: "평균 진행률",
+    mLate: n => `지연 ${n}`, mOf: n => `/ 전체 ${n}`, mDone: n => `완료 ${n}건`,
+    bannerTitle: (b, l) => `차단 과제 ${b}건 · 지난 마감 ${l}건`,
+    bannerBody: "담당 지정 · 법무 일정 확보 필요 — 아래 조치 필요 목록에서 바로 처리",
+    cols: ["과제", "담당", "상태", "진행률", "마감", "다음 행동"],
+    dLeft: n => n === 0 ? "오늘" : n > 0 ? `D-${n}` : `${-n}일 지남`,
+    open: "상세", nextLabel: "다음 행동",
+    emptyAct: "조치 필요 과제 없음", emptyActDesc: "차단 · 주의 상태가 생기면 여기에 표시",
+    emptyWeek: "이번 주 마감 없음", emptyWeekDesc: "기준일이 속한 주의 할 일 표시",
+    emptyFilter: "조건에 맞는 과제 없음", emptyFilterDesc: "다른 상태를 고르거나 필터 초기화", reset: "필터 초기화",
+    props: ["상태", "담당", "진행률", "시작", "마감", "다음 행동", "막힌 이유"], statusField: "상태 변경",
+    changed: (n, s) => `상태 변경 — ${n} → ${s}`, exported: "견본 화면 — 내보내기 연결 자리", periodNote: "견본 화면 — 기간 데이터 연결 자리",
+    status: { todo: "대기", inProgress: "진행중", inReview: "검토중", blocked: "차단됨", done: "완료", warning: "주의" }
+  },
+  en: {
+    skip: "Skip to content", nav: "Navigation", env: "Prod", navNow: "Overview", navDash: "Dashboard", navAct: "Needs action",
+    navWeek: "Due this week", navWork: "Projects", navTasks: "All projects", navPlan: "Schedule", team: "AX Office",
+    menu: "Open menu", crumbRoot: "Project board", search: "Search", alerts: "Notifications", title: "AX Project Board",
+    period: "Period", pWeek: "This week", pMonth: "This month", pQuarter: "Quarter", export: "Export weekly report",
+    metrics: "Metrics", filter: "Status filter", close: "Close",
+    actDesc: "Blocked and at-risk projects — cause and next step", weekDesc: "By due date · overdue first",
+    tasksDesc: "Status · progress · due · next step — select a name for details", planDesc: "Weekly · bar colour = status · line = reference date",
+    desc: (q, d, n, t) => `${q} · As of ${d} · ${n} projects · ${t} teams`,
+    actTitle: n => `Needs action · ${n}`, weekTitle: (a, b, n) => `Due this week · ${a} – ${b} · ${n}`,
+    tasksTitle: n => `Projects · ${n}`, planTitle: (a, b) => `Schedule · ${a} – ${b}`,
+    unit: "", all: "All",
+    mBlocked: "Blocked", mWeek: "Due this week", mActive: "Active projects", mProgress: "Average progress",
+    mLate: n => `${n} overdue`, mOf: n => `of ${n}`, mDone: n => `${n} done`,
+    bannerTitle: (b, l) => `${b} blocked · ${l} overdue`,
+    bannerBody: "Owner and legal review slot needed — act on them in Needs action below",
+    cols: ["Project", "Owner", "Status", "Progress", "Due", "Next step"],
+    dLeft: n => n === 0 ? "Today" : n > 0 ? `D-${n}` : `${-n}d late`,
+    open: "Details", nextLabel: "Next step",
+    emptyAct: "Nothing needs action", emptyActDesc: "Blocked or at-risk projects appear here",
+    emptyWeek: "Nothing due this week", emptyWeekDesc: "Items due in the reference week appear here",
+    emptyFilter: "No projects match", emptyFilterDesc: "Pick another status or reset the filter", reset: "Reset filter",
+    props: ["Status", "Owner", "Progress", "Start", "Due", "Next step", "Blocker"], statusField: "Change status",
+    changed: (n, s) => `Status changed — ${n} → ${s}`, exported: "Sample screen — export not connected", periodNote: "Sample screen — period data not connected",
+    status: { todo: "To do", inProgress: "In progress", inReview: "In review", blocked: "Blocked", done: "Done", warning: "Warning" }
+  }
+};
+
+/* ── 상태 이름 → 색조 (원본 §2-3) · 정렬 순서 ──────────────────────── */
+const TONE = { todo: "", inProgress: "info", inReview: "review", blocked: "danger", done: "success", warning: "warning" };
+const BAR = { todo: "is-todo", inProgress: "", inReview: "is-review", blocked: "is-danger", done: "is-done", warning: "is-warn" };
+const ORDER = ["blocked", "warning", "inReview", "inProgress", "todo", "done"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+let lang = "ko", filter = "all", openId = null, lastFocus = null;
+const $ = s => document.querySelector(s);
+const L = () => I18N[lang];
+const pick = v => (v && typeof v === "object") ? (v[lang] ?? v.ko) : (v ?? "");
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const day = s => new Date(s + "T00:00:00");
+const diff = (a, b) => Math.round((day(a) - day(b)) / 86400000);
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const addDays = (s, n) => { const d = day(s); d.setDate(d.getDate() + n); return iso(d); };
+const fmt = s => { const d = day(s); return lang === "en" ? `${MONTHS[d.getMonth()]} ${d.getDate()}` : `${d.getMonth() + 1}.${String(d.getDate()).padStart(2, "0")}`; };
+const badge = (st, sm) => `<span class="hct-badge${TONE[st] ? " hct-badge--" + TONE[st] : ""}${sm ? " hct-badge--sm" : ""}"><span class="hct-badge__dot"></span>${esc(L().status[st])}</span>`;
+const unit = n => L().unit ? `${n}<span class="hct-metric__unit">${L().unit}</span>` : `${n}`;
+
+function weekRange() {
+  const d = day(DATA.today), mon = addDays(DATA.today, -((d.getDay() + 6) % 7));
+  return [mon, addDays(mon, 4)];
+}
+function derive() {
+  const [mon, fri] = weekRange();
+  const tasks = DATA.tasks;
+  const act = tasks.filter(t => t.status === "blocked" || t.status === "warning")
+                   .sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || a.due.localeCompare(b.due));
+  const week = DATA.week.filter(w => w.date <= fri && (w.date >= mon || w.status !== "done"))
+                        .sort((a, b) => a.date.localeCompare(b.date));
+  const late = week.filter(w => w.date < DATA.today && w.status !== "done").length;
+  const count = st => tasks.filter(t => t.status === st).length;
+  const avg = Math.round(tasks.reduce((s, t) => s + t.progress, 0) / (tasks.length || 1));
+  const teams = new Set(tasks.map(t => t.owner.ko)).size;
+  return { mon, fri, tasks, act, week, late, count, avg, teams };
+}
+
+/* ── 그리기 ─────────────────────────────────────────────────────────── */
+function renderStatic() {
+  document.documentElement.lang = lang;
+  document.title = L().title;
+  document.querySelectorAll("[data-t]").forEach(el => { el.textContent = L()[el.dataset.t]; });
+  document.querySelectorAll("[data-t-aria]").forEach(el => el.setAttribute("aria-label", L()[el.dataset.tAria]));
+  document.querySelectorAll(".hb-lang [data-lang]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.lang === lang)));
+}
+
+function renderAll() {
+  const D = derive(), T = L();
+  $("#hb-desc").textContent = T.desc(pick(DATA.quarter), fmt(DATA.today), D.tasks.length, D.teams);
+  document.querySelector('[data-count="act"]').textContent = D.act.length || "";
+  document.querySelector('[data-count="week"]').textContent = D.week.length || "";
+  document.querySelector('[data-count="tasks"]').textContent = D.tasks.length;
+
+  // 알림 띠 — 차단 · 지난 마감이 있을 때만
+  const blocked = D.count("blocked");
+  $("#hb-banner").innerHTML = (blocked || D.late) ? `
+    <div class="hct-banner hct-banner--danger" role="status">
+      <span class="hct-banner__icon" aria-hidden="true">!</span>
+      <div><div class="hct-banner__title">${esc(T.bannerTitle(blocked, D.late))}</div><div class="hct-banner__body">${esc(T.bannerBody)}</div></div>
+    </div>` : "";
+
+  // 지표 — 차단 · 이번 주 마감을 앞에
+  const active = D.tasks.filter(t => t.status !== "done").length;
+  $("#hb-metrics").innerHTML = `
+    <button type="button" class="hct-metric${blocked ? " hct-metric--danger" : ""}" data-filter="blocked">
+      <div class="hct-metric__head"><span class="hct-metric__label">${esc(T.mBlocked)}</span>${blocked ? badge("blocked", true) : ""}</div>
+      <div class="hct-metric__main"><span class="hct-metric__value">${blocked}</span>${T.unit ? `<span class="hct-metric__unit">${T.unit}</span>` : ""}</div>
+    </button>
+    <a class="hct-metric hb-metric-link${D.late ? " hct-metric--warn" : ""}" href="#week">
+      <div class="hct-metric__head"><span class="hct-metric__label">${esc(T.mWeek)}</span>${D.late ? badge("warning", true) : ""}</div>
+      <div class="hct-metric__main"><span class="hct-metric__value">${D.week.length}</span><span class="hct-metric__unit">${esc((T.unit ? T.unit + " · " : "") + T.mLate(D.late))}</span></div>
+    </a>
+    <button type="button" class="hct-metric" data-filter="active">
+      <div class="hct-metric__head"><span class="hct-metric__label">${esc(T.mActive)}</span></div>
+      <div class="hct-metric__main"><span class="hct-metric__value">${active}</span><span class="hct-metric__unit">${esc((T.unit ? T.unit + " " : "") + T.mOf(D.tasks.length))}</span></div>
+    </button>
+    <div class="hct-metric">
+      <div class="hct-metric__head"><span class="hct-metric__label">${esc(T.mProgress)}</span></div>
+      <div class="hct-metric__main"><span class="hct-metric__value">${D.avg}</span><span class="hct-metric__unit">% · ${esc(T.mDone(D.count("done")))}</span></div>
+      <span class="hb-prog hb-prog--bare" aria-hidden="true"><i><b style="--w: ${D.avg}%"></b></i></span>
+    </div>`;
+
+  // 조치 필요
+  $("#act-t").textContent = T.actTitle(D.act.length);
+  $("#hb-act").innerHTML = D.act.length ? `<ul class="hb-list">${D.act.map(t => {
+    const left = diff(t.due, DATA.today);
+    return `<li>
+      <div class="hb-list-main"><button type="button" class="hb-link" data-open="${t.id}">${esc(pick(t.name))}</button>
+        <small>${esc(pick(t.note))}</small>
+        <small class="hb-next"><b>${esc(T.nextLabel)}</b> ${esc(pick(t.next))} · ${esc(pick(t.owner))}</small></div>
+      <div class="hb-list-side">${badge(t.status)}<span class="hb-due${left < 0 ? " is-late" : left <= 3 ? " is-soon" : ""}">${esc(fmt(t.due))} · ${esc(T.dLeft(left))}</span></div>
+    </li>`; }).join("")}</ul>` : empty(T.emptyAct, T.emptyActDesc, "✓");
+
+  // 이번 주 마감
+  $("#week-t").textContent = T.weekTitle(fmt(D.mon), fmt(D.fri), D.week.length);
+  $("#hb-week").innerHTML = D.week.length ? `<ul class="hb-todo">${D.week.map(w => {
+    const left = diff(w.date, DATA.today), late = left < 0 && w.status !== "done";
+    return `<li class="${late ? "is-late" : left === 0 ? "is-today" : ""}">
+      <time datetime="${w.date}">${esc(fmt(w.date))}<small>${esc(T.dLeft(left))}</small></time>
+      <p>${w.task ? `<button type="button" class="hb-link" data-open="${w.task}">${esc(pick(w.title))}</button>` : esc(pick(w.title))}<small>${esc(pick(w.who))}</small></p>
+      ${badge(w.status)}
+    </li>`; }).join("")}</ul>` : empty(T.emptyWeek, T.emptyWeekDesc, "✓");
+
+  renderTable(D);
+  renderGantt(D);
+  if (openId) openDrawer(openId, true);
+}
+
+function empty(title, desc, icon, action) {
+  return `<div class="hct-empty hct-empty--sm"><div class="hct-empty__icon" aria-hidden="true">${icon}</div>
+    <p class="hct-empty__title">${esc(title)}</p><p class="hct-empty__desc">${esc(desc)}</p>${action || ""}</div>`;
+}
+
+function renderTable(D) {
+  const T = L();
+  const tabs = [["all", T.all, D.tasks.length], ...ORDER.map(s => [s, T.status[s], D.count(s)])];
+  if (filter === "active") tabs.splice(1, 0, ["active", T.mActive, D.tasks.filter(t => t.status !== "done").length]);
+  $("#hb-filter").innerHTML = tabs.map(([k, label, n]) =>
+    `<button type="button" role="tab" class="hct-segmented__tab" aria-selected="${k === filter}" data-filter="${k}">${esc(label)} <span class="hb-tab-n">${n}</span></button>`).join("");
+  $("#tasks-t").textContent = T.tasksTitle(D.tasks.length);
+
+  // 상태 분포 — 표 머리 아래 한 줄(배지 · 막대 색이 같다)
+  const n = D.tasks.length || 1;
+  $("#hb-dist").innerHTML = `<div class="hb-stack" role="img" aria-label="${esc(ORDER.map(s => T.status[s] + " " + D.count(s)).join(" · "))}">${
+    ORDER.filter(s => D.count(s)).map(s => `<b class="s-${s}" style="--w: ${(D.count(s) / n * 100).toFixed(2)}%"></b>`).join("")}</div>
+    <ul class="hb-legend">${ORDER.filter(s => D.count(s)).map(s => `<li><i class="s-${s}"></i>${esc(T.status[s])}<b>${D.count(s)}</b></li>`).join("")}</ul>`;
+
+  const rows = D.tasks.filter(t => filter === "all" || (filter === "active" ? t.status !== "done" : t.status === filter))
+    .sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || a.due.localeCompare(b.due));
+  if (!rows.length) {
+    $("#hb-table").innerHTML = empty(T.emptyFilter, T.emptyFilterDesc, "∅",
+      `<div class="hct-empty__action"><button type="button" class="hct-btn hct-btn--sm" data-filter="all">${esc(T.reset)}</button></div>`);
+    return;
+  }
+  $("#hb-table").innerHTML = `<table class="hct-table">
+    <thead><tr>${T.cols.map((c, i) => `<th scope="col"${i === 4 ? ' class="hct-num"' : ""}>${esc(c)}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map(t => {
+      const left = diff(t.due, DATA.today);
+      return `<tr${t.id === openId ? ' aria-selected="true"' : ""}>
+        <td><button type="button" class="hb-link" data-open="${t.id}">${esc(pick(t.name))}</button></td>
+        <td class="hb-muted">${esc(pick(t.owner))}</td>
+        <td>${badge(t.status, true)}</td>
+        <td><span class="hb-prog"><i><b class="${BAR[t.status]}" style="--w: ${t.progress}%"></b></i><span>${t.progress}%</span></span></td>
+        <td class="hct-num${t.status !== "done" && left < 0 ? " is-late" : ""}">${esc(fmt(t.due))}</td>
+        <td>${esc(pick(t.next))}</td></tr>`; }).join("")}</tbody></table>`;
+}
+
+function renderGantt(D) {
+  const T = L(), from = DATA.range.from, days = DATA.range.weeks * 7, to = addDays(from, days - 1);
+  $("#plan-t").textContent = T.planTitle(fmt(from), fmt(to));
+  const pos = s => Math.min(100, Math.max(0, diff(s, from) / days * 100));
+  const heads = Array.from({ length: DATA.range.weeks }, (_, i) => `<span>${esc(fmt(addDays(from, i * 7)))}</span>`).join("");
+  const now = pos(DATA.today);
+  const rows = [...D.tasks].sort((a, b) => a.start.localeCompare(b.start)).map(t => {
+    const l = pos(t.start), r = pos(addDays(t.due, 1));
+    return `<div class="hb-g-row"><span class="hb-g-name"><button type="button" class="hb-link" data-open="${t.id}">${esc(pick(t.name))}</button>${badge(t.status, true)}</span>
+      <span class="hb-g-track"><span class="hb-g-bar" style="--l: ${l.toFixed(2)}%; --r: ${(100 - r).toFixed(2)}%" title="${esc(fmt(t.start) + " – " + fmt(t.due))}"><i class="${BAR[t.status]}"></i></span></span></div>`;
+  }).join("");
+  $("#hb-gantt").innerHTML = `<div class="hb-gantt" style="--now: ${(now / 100).toFixed(4)}">
+    <div class="hb-g-row hb-g-head"><span></span><span class="hb-g-weeks">${heads}</span></div>${rows}
+    <span class="hb-g-now" aria-hidden="true"><b>${esc(fmt(DATA.today))}</b></span></div>`;
+}
+
+/* ── 상세 서랍 · 상태 변경 ──────────────────────────────────────────── */
+function openDrawer(id, keep) {
+  const t = DATA.tasks.find(x => x.id === id), T = L();
+  if (!t) return;
+  if (!keep) lastFocus = document.activeElement;
+  openId = id;
+  $("#hb-dr-title").textContent = pick(t.name);
+  const p = T.props;
+  $("#hb-dr-body").innerHTML = `<dl class="hb-props">
+      <dt>${esc(p[0])}</dt><dd>${badge(t.status)}</dd>
+      <dt>${esc(p[1])}</dt><dd>${esc(pick(t.owner))}</dd>
+      <dt>${esc(p[2])}</dt><dd><span class="hb-prog"><i><b class="${BAR[t.status]}" style="--w: ${t.progress}%"></b></i><span>${t.progress}%</span></span></dd>
+      <dt>${esc(p[3])}</dt><dd>${esc(fmt(t.start))}</dd>
+      <dt>${esc(p[4])}</dt><dd>${esc(fmt(t.due))} · ${esc(T.dLeft(diff(t.due, DATA.today)))}</dd>
+      <dt>${esc(p[5])}</dt><dd>${esc(pick(t.next))}</dd>
+      ${t.note ? `<dt>${esc(p[6])}</dt><dd>${esc(pick(t.note))}</dd>` : ""}
+    </dl>
+    <label class="hct-field__label hb-field" for="hb-status">${esc(T.statusField)}</label>
+    <select class="hct-input" id="hb-status">${ORDER.map(s => `<option value="${s}"${s === t.status ? " selected" : ""}>${esc(T.status[s])}</option>`).join("")}</select>`;
+  $("#hb-drawer").hidden = false;
+  document.querySelectorAll(".hct-table tr").forEach(tr => tr.removeAttribute("aria-selected"));
+  document.querySelectorAll(`.hct-table [data-open="${id}"]`).forEach(b => b.closest("tr").setAttribute("aria-selected", "true"));
+  if (!keep) $("#hb-drawer .hb-close").focus();
+}
+function closeDrawer() {
+  if ($("#hb-drawer").hidden) return;
+  $("#hb-drawer").hidden = true;
+  openId = null;
+  document.querySelectorAll(".hct-table tr[aria-selected]").forEach(tr => tr.removeAttribute("aria-selected"));
+  if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+}
+function toast(msg, tone) {
+  const el = document.createElement("div");
+  el.className = "hct-toast" + (tone ? " hct-toast--" + tone : "");
+  el.setAttribute("role", "status");
+  el.textContent = msg;
+  $("#hb-toasts").append(el);
+  setTimeout(() => el.remove(), 3200);
+}
+function setNav(open) {
+  document.querySelector(".hb-shell").classList.toggle("is-nav-open", open);
+  document.querySelector(".hb-nav-scrim").hidden = !open;
+  document.querySelector(".hb-menu").setAttribute("aria-expanded", String(open));
+}
+function setLang(next) {
+  lang = next === "en" ? "en" : "ko";
+  try { localStorage.setItem("hb-lang", lang); } catch (e) { /* 저장 못 해도 화면은 바뀐다 */ }
+  renderStatic();
+  renderAll();
+}
+
+/* ── 조작 ───────────────────────────────────────────────────────────── */
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-open],[data-filter],[data-close],[data-lang],#hb-export,#hb-period [role=tab],.hb-menu,.hb-nav-scrim,.hb-side a");
+  if (!el) return;
+  if (el.dataset.open) return openDrawer(el.dataset.open);
+  if (el.dataset.filter) {
+    filter = el.dataset.filter;
+    renderTable(derive());
+    if (el.classList.contains("hct-metric")) document.getElementById("tasks").scrollIntoView({ block: "start" });
+    return;
+  }
+  if (el.hasAttribute("data-close")) return closeDrawer();
+  if (el.dataset.lang) return setLang(el.dataset.lang);
+  if (el.id === "hb-export") return toast(L().exported);
+  if (el.closest("#hb-period")) {
+    el.parentElement.querySelectorAll("[role=tab]").forEach(b => b.setAttribute("aria-selected", String(b === el)));
+    return toast(L().periodNote);
+  }
+  if (el.classList.contains("hb-menu")) return setNav(true);
+  setNav(false);
+});
+document.addEventListener("change", e => {
+  if (e.target.id !== "hb-status" || !openId) return;
+  const t = DATA.tasks.find(x => x.id === openId);
+  t.status = e.target.value;
+  if (t.status === "done") t.progress = 100;
+  renderAll();
+  toast(L().changed(pick(t.name), L().status[t.status]), t.status === "done" ? "success" : "");
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") { closeDrawer(); setNav(false); }
+});
+
+/* 첫 그리기 — 언어는 주소(?lang=en) → 지난 선택 → 한국어 순 */
+(function init() {
+  let saved = new URLSearchParams(location.search).get("lang");
+  try { saved = saved || localStorage.getItem("hb-lang"); } catch (e) { /* 저장소가 막혀도 한국어로 연다 */ }
+  setLang(saved || "ko");
+})();
+</script>
 </body>
 </html>

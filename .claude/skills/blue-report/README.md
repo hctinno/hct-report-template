@@ -1010,7 +1010,7 @@ rot  = 누적pct × 3.6 − 90              12시에서 시작
 | 용도 | `--deck` | 파일 | 특징 |
 |---|---|---|---|
 | 과제 실행보드 | `board` | `archive/board-task.html` | 가장 작은 견본. 레일 · KPI · 필터 표 · 메모 |
-| 관리보드 | `manage` | `board-manage.html` | **HCT 웹 디자인 템플릿 v2.1.0** 앱 셸 · `hct-*` 부품 · 지표 · 과제 표 · 상태 분포 · 일정 |
+| 관리보드 | `manage` | `board-manage.html` | **HCT 웹 디자인 템플릿 v2.1.0** 앱 셸 · `hct-*` 부품 · 조치 필요 · 이번 주 마감 · 지표 → 과제 표(상태 분포 · 필터) → 일정 · 한국어/English 전환 |
 | 실행보드 | `execboard` | `archive/board-exec.html` | 상태 알약 4단 순환 · 설비 진행판 · 주차 막대 |
 | 팀보드 | `teamboard` | `archive/board-team.html` | 칸반 4열 · 주차 격자 · 상세 겹칩 |
 | 점검보드 | `gapcheck` | `archive/board-gap.html` | 공백 부모 + 대응 자식 · 비율 띠 · 대조표 · 단계 목록 |
@@ -1020,6 +1020,8 @@ rot  = 누적pct × 3.6 − 90              12시에서 시작
 치수를 옮긴 셸). 글자 하한 11px(템플릿 micro) · 상태 색은 템플릿 이름 그대로 · `check_board.py` 가
 `hct-web.css` 를 부르는 보드를 이 기준으로 판정한다. 템플릿 판을 올릴 때는
 `python3 scripts/sync_web_template.py --version <판>` 후 `PIN` 을 고친다. 실제 동작하는 웹 앱은 템플릿을 직접 쓴다.
+관리보드 내용은 견본 맨 아래 스크립트의 `DATA`(글은 `{ ko, en }` 짝) · 화면 문구는 `I18N` 한 곳 — 상단바 언어 전환이
+두 벌을 바꿔 그리고 `?lang=en` · 브라우저 저장값을 따른다.
 보관 보드 네 벌은 옛 `blue-web.css` 계통(하한 12.5px) 그대로다.
 
 보관 네 벌은 사내에서 따로 만들어 쓰던 보드를 옮긴 것이다. 옮기며 드러난 것들.
