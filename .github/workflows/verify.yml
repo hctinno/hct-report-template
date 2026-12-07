@@ -185,6 +185,7 @@ jobs:
           $t = Run 'tamper' @('verify-package', '.') 1
           if ($t.ok) { throw '변조를 잡지 못했다' }
           Write-Host '독립 패키지 · Windows — 통과'
+          exit 0   # 마지막 변조 시험의 종료 코드 1 이 단계 결과로 넘어가지 않게
 
       - name: 결과 올리기
         if: always()
