@@ -21,7 +21,7 @@ check_deck.py 를 그대로 쓸 수 없다. 저쪽은 1920x1080 고정 지면과
        테두리 1px 와 미디어 질의 분기점은 예외다
     5. 장마다 data-notes 가 있는가 — 발표자 노트 없는 장은 대본 창이 빈다
     6~10. 지면 크롬 — 머리띠 · 꼬리띠 · 쪽번호 · 머리띠 브랜드 마크 · 워터마크가 장마다 있는가
-   11. 마크 배경 짝 — data-on 이 마크가 앉는 면과 맞는가 (A 머리띠 마크는 지면과 반대 · C · H 는 같음 · H 표지는 패널 위)
+   11. 마크 배경 짝 — data-on 이 마크가 앉는 면과 맞는가 (A 머리띠 마크는 지면과 반대 · H 는 같음 · H 표지는 패널 위)
    12. 브랜드 자리 — 산출물에 「COMPANY NAME」이 남지 않았는가 (assets/ 견본만 예외)
    13. 출처 칩 — .bl-ev 의 키(쉼표로 여럿)가 #bl-evidence 근거에 있고 근거마다 제목·등급·출처가
        있는가. 캡처(imgs)·하이라이트 상자(hl)·원문(doc)이 가리키는 것도 실제로 있는가
@@ -59,6 +59,10 @@ check_deck.py 를 그대로 쓸 수 없다. 저쪽은 1920x1080 고정 지면과
    29. 본문 표현 — 내용 장 중 글 · 표만 있는 장이 절반을 넘지 않는가 (주의만, 실패 아님)
        + 장 하단 메시지(결론 줄 · 시사점 · 해석)가 장마다 반복되지 않는가 — 절반 초과 · 연속 3장이면 주의
    30. 움직임 절제 — 장마다 등장 계열 3종 · 반복 움직임 2종을 넘지 않는가 (주의만). MOTION.md
+   31. 본문 균형 — 16:9 에서 장마다 제목 · 리드 아래 쓸 수 있는 높이 중 본문이 실제로 차지하는 비율(점유율)과
+       위아래 빈자리를 잰다(scripts/layout_fit.py — 빌드의 자동 배치와 같은 측정). 점유율 60% 미만이거나 아래
+       빈자리가 25% 를 넘으면 주의 — 표지 · 목차 · 간지 · 마무리 · 가운데 정렬 장 · data-fit="off" 장은 재지 않는다.
+       주의가 남은 장은 내용이 얇다 — 프로그램이 상자를 늘려 채우지 않는다. 내용에 맞는 짜임(LAYOUTS.md)으로 바꾼다
 
 왜 rem 으로 판정하는가
   px 로 재면 창 크기에 따라 결과가 달라져 같은 파일이 통과했다 떨어졌다 한다.
@@ -69,6 +73,7 @@ check_deck.py 를 그대로 쓸 수 없다. 저쪽은 1920x1080 고정 지면과
 import argparse
 import json
 import os
+import pathlib
 import re
 import sys
 from html.parser import HTMLParser
@@ -777,8 +782,8 @@ def check_chrome(html, rep):
         rep.f("bl-sl 장을 찾지 못했다")
         return
 
-    # 시각 스타일(build_deck.py style) — A 는 띠가 지면과 반대 색, C 는 띠가 지면색이다
-    st = re.search(r'<main\b[^>]*\bclass="bl-deck\b[^>]*\bdata-style="([ach])"', html)
+    # 시각 스타일(build_deck.py style) — A 는 띠가 지면과 반대 색, H 는 띠가 지면색이다
+    st = re.search(r'<main\b[^>]*\bclass="bl-deck\b[^>]*\bdata-style="([ah])"', html)
     inverts = not st or st.group(1) == "a"
     style_h = bool(st) and st.group(1) == "h"
     miss_hd, miss_rf, miss_pg, miss_mark, miss_wm, wrong = [], [], [], [], [], []
@@ -825,7 +830,7 @@ def check_chrome(html, rep):
     verdict("워터마크", miss_wm)
 
     if wrong:
-        rep.f(f"마크 배경 짝 어긋남 {len(wrong)}건 — " + ("띠 색은 지면과 반대다" if inverts else "C · H 스타일은 띠가 지면색이다 · H 의 표지는 패널 위"))
+        rep.f(f"마크 배경 짝 어긋남 {len(wrong)}건 — " + ("띠 색은 지면과 반대다" if inverts else "H 스타일은 띠가 지면색이다 · 표지는 패널 위"))
         for w in wrong[:6]:
             print(f"        {w}")
     else:
@@ -1033,6 +1038,35 @@ def check_classes(html, rep, path):
 
 # ---------------------------------------------------------------- 렌더 검사
 
+def check_balance(path, rep):
+    """31. 본문 균형 — 점유율 · 아래 빈자리. 주의만(기준은 견본으로 고쳐 가는 초기값)."""
+    try:
+        import layout_fit as LF
+        if not need_browser():
+            rep.w("본문 균형 생략 — 브라우저를 찾지 못했다")
+            return
+        rows = LF.measure(path)
+    except Exception as e:
+        rep.w(f"본문 균형 생략 — 측정 실패({type(e).__name__})")
+        return
+    meas = [r for r in rows if not r.get("skip")]
+    thin = [r for r in meas if r["occ"] < LF.WARN_OCC]
+    sunk = [r for r in meas if r["occ"] >= LF.WARN_OCC and r["gapBottom"] > LF.WARN_GAP * r["avail"]]
+    if not meas:
+        rep.o("본문 균형 — 잴 본문 장 없음(구조 장뿐)")
+        return
+    avg = sum(r["occ"] for r in meas) / len(meas)
+    if thin or sunk:
+        rep.w(f"본문 균형 — 본문 장 {len(meas)}장(평균 점유 {avg:.0%}) 중 점유 {LF.WARN_OCC:.0%} 미만 {len(thin)}장 · "
+              f"아래 빈자리 큰 장 {len(sunk)}장. 내용이 얇은 장은 짜임을 바꾼다(LAYOUTS.md) — 상자를 늘려 채우지 않는다")
+        for r in (thin + sunk)[:8]:
+            print(f"        {r['k']:02d}장 {r['id'] or '':14s} 점유 {r['occ']:.0%} · 위 {r['gapTop']}px · 아래 {r['gapBottom']}px"
+                  + (f" · data-fit=\"{r['fit']}\"" if r['fit'] else ""))
+    else:
+        rep.o(f"본문 균형 — 본문 장 {len(meas)}장 모두 점유 {LF.WARN_OCC:.0%} 이상 · 아래 빈자리 {LF.WARN_GAP:.0%} 이하 "
+              f"(평균 {avg:.0%})")
+
+
 def check_render(path, rep, shots=None, seen_style=()):
     chrome = need_browser()
     if not chrome:
@@ -1040,7 +1074,7 @@ def check_render(path, rep, shots=None, seen_style=()):
         return
     from playwright.sync_api import sync_playwright
 
-    url = "file://" + os.path.abspath(path)
+    url = pathlib.Path(path).resolve().as_uri()
     overflow, tiny, body_small, marks, drawn, pat = [], [], [], [], "", []
     style, need = None, sentinels(open(path, encoding="utf-8").read())
     edge, hud_hits, errors, dead = None, [], [], []
@@ -1263,6 +1297,7 @@ def main():
     check_visual(html, rep)
     check_motion(html, rep)
     check_render(a.path, rep, a.shots, seen_style=bad)
+    check_balance(a.path, rep)
 
     sys.exit(rep.render())
 

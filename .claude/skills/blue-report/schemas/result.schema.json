@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hct-report-template/result.schema.json",
+  "title": "HCT 보고서 실행 결과 (apiVersion 1)",
+  "description": "generate · validate · export 가 표준 출력에 내는 JSON 하나. 종료 코드 — 0 성공 · 1 검사 실패(산출물 있음) · 2 지원하지 않는 요청 · 3 요청 형식 오류 · 4 실행 환경 부족 · 5 엔진 내부 오류",
+  "type": "object",
+  "required": ["success", "apiVersion", "version", "files", "errors", "warnings"],
+  "properties": {
+    "success": {"type": "boolean"},
+    "apiVersion": {"type": "string"},
+    "version": {"type": "string", "description": "템플릿 판"},
+    "documentType": {"type": "string"},
+    "style": {"type": ["string", "null"]},
+    "format": {"type": "string"},
+    "files": {"type": "array", "items": {"type": "string"}, "description": "산출물 파일 이름(출력 폴더 기준)"},
+    "validation": {
+      "type": "object",
+      "properties": {
+        "checker": {"type": "string"},
+        "passed": {"type": "integer"}, "warnings": {"type": "integer"}, "failed": {"type": "integer"},
+        "items": {"type": "array", "items": {
+          "type": "object", "required": ["level", "message"],
+          "properties": {"level": {"enum": ["warn", "fail"]}, "message": {"type": "string"},
+                         "details": {"type": "array", "items": {"type": "object", "properties": {
+                           "text": {"type": "string"}, "page": {"type": "integer"}, "target": {"type": "string"}}}}}}}
+      }
+    },
+    "layout": {
+      "type": "object",
+      "properties": {
+        "optimized": {"type": "boolean"}, "adjustedPages": {"type": "integer"}, "overflowCount": {"type": "integer"},
+        "pages": {"type": "array", "items": {"type": "object", "properties": {
+          "page": {"type": "integer"}, "id": {"type": "string"}, "occupancy": {"type": "number"},
+          "gapTop": {"type": "integer"}, "gapBottom": {"type": "integer"}, "overflow": {"type": "integer"},
+          "fit": {"type": "string"}}}}
+      }
+    },
+    "errors": {"type": "array", "items": {
+      "type": "object", "required": ["code", "stage", "message", "retryable"],
+      "properties": {
+        "code": {"enum": ["E_REQUEST", "E_UNSUPPORTED", "E_RUNTIME", "E_BUILD", "E_VALIDATION", "E_EXPORT", "E_INTERNAL"]},
+        "stage": {"type": "string", "description": "request · build · validate · export"},
+        "message": {"type": "string"},
+        "page": {"type": "integer", "description": "문제가 난 장 번호(1부터)"},
+        "target": {"type": "string", "description": "고칠 대상 — 장 id 등"},
+        "retryable": {"type": "boolean", "description": "본문을 고쳐 다시 부르면 풀릴 수 있는가"}}}},
+    "warnings": {"type": "array", "items": {"type": "string"}}
+  }
+}

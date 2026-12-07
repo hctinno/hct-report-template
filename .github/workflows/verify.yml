@@ -97,3 +97,98 @@ jobs:
           path: shots/
           retention-days: 7
           if-no-files-found: ignore
+
+  # 독립 배포 패키지 — Windows 에서 외부 프로그램(METIS)이 쓰는 그대로 시험한다.
+  #   · 라이브러리를 동봉한 패키지(win_amd64)를 묶고, 한글 · 공백이 든 경로에 풀어
+  #   · 아무 패키지도 없는 빈 Python 으로, 인터넷 설치 없이(HCT_OFFLINE=1) 돌린다.
+  #   · Chromium · Node.js 는 호스트가 대 주는 역할(HCT_BROWSER · HCT_NODE)이라 러너의 것을 경로로 넘긴다.
+  # 확인: version · capabilities · generate(발표 HTML · PDF · PPTX, A4 HTML · PDF · Word) · validate · 지원 안 함(종료 2) ·
+  #       무결성(verify-package) · 변조 감지.
+  package-windows:
+    name: 독립 패키지 · Windows (한글 · 공백 경로 · 오프라인 · 빈 Python)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 패키지 묶기 (라이브러리 동봉)
+        shell: pwsh
+        run: |
+          python scripts/build_package.py --out "$env:RUNNER_TEMP\pkg" --vendor-node --vendor-python win_amd64 --python-version 3.12
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: 호스트 Chromium 준비 (METIS 가 대 주는 역할)
+        shell: pwsh
+        run: |
+          $pw = Get-ChildItem "$env:RUNNER_TEMP\pkg\*\vendor\python\playwright-*.dist-info" | Select-Object -First 1
+          $ver = ($pw.Name -replace '^playwright-','' -replace '\.dist-info$','')
+          python -m pip install --quiet "playwright==$ver"
+          python -m playwright install chromium
+          $exe = python -c "from playwright.sync_api import sync_playwright as s; p=s().start(); print(p.chromium.executable_path); p.stop()"
+          "HCT_BROWSER=$exe" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "HCT_NODE=$((Get-Command node).Source)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: 한글 · 공백 경로에 풀고 빈 Python 으로 실행
+        shell: pwsh
+        env:
+          HCT_OFFLINE: '1'
+          PYTHONUTF8: '1'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          [Console]::OutputEncoding = [Text.Encoding]::UTF8
+          $OutputEncoding = [Text.Encoding]::UTF8
+          $root = Join-Path $env:RUNNER_TEMP '보고서 패키지 시험'
+          $zip = (Get-ChildItem "$env:RUNNER_TEMP\pkg\*.zip" | Select-Object -First 1).FullName
+          python -c "import sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); [sys.exit('경로 이탈 '+n) for n in z.namelist() if n.startswith('/') or '..' in n.split('/')]; z.extractall(sys.argv[2])" $zip $root
+          $pkg = (Get-ChildItem $root -Directory | Select-Object -First 1).FullName
+          python -m venv (Join-Path $root '빈 venv')
+          $py = Join-Path $root '빈 venv\Scripts\python.exe'
+          & $py -c "import importlib.util as u, sys; sys.exit(1 if u.find_spec('yaml') or u.find_spec('playwright') else 0)"
+          if ($LASTEXITCODE -ne 0) { throw '빈 venv 가 비어 있지 않다' }
+          Set-Location $pkg
+          $out = Join-Path $root '결과 폴더'
+
+          function Run($name, $cmdArgs, $want) {
+            $json = & $py scripts/hct.py @cmdArgs 2> "$out-$name.log"
+            $rc = $LASTEXITCODE
+            Write-Host "== $name rc=$rc"
+            Write-Host ($json -join "`n")
+            if ($rc -ne $want) { Get-Content "$out-$name.log" -Tail 30; throw "$name 종료 코드 $rc (기대 $want)" }
+            return ($json -join "`n" | ConvertFrom-Json)
+          }
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $v = Run 'version' @('version') 0
+          $c = Run 'capabilities' @('capabilities') 0
+          if ($c.supportedStyles -contains 'c') { throw 'style c 가 남아 있다' }
+          $i = Run 'integrity' @('verify-package', '.') 0
+          $p = Run 'presentation' @('generate', '--input', 'examples/integration/request-presentation.json', '--output', $out) 0
+          if (-not $p.success -or $p.files.Count -ne 3) { throw '발표 산출물이 셋(HTML · PDF · PPTX)이 아니다' }
+          if (-not $p.layout.optimized) { throw '자동 배치가 돌지 않았다' }
+          $d = Run 'document' @('generate', '--input', 'examples/integration/request-document.json', '--output', $out) 0
+          if (-not $d.success -or $d.files.Count -ne 3) { throw 'A4 산출물이 셋(HTML · PDF · Word)이 아니다' }
+          $html = Join-Path $out ($p.files | Where-Object { $_ -like '*.html' })
+          $va = Run 'validate' @('validate', '--input', $html) 0
+          $u = Run 'unsupported' @('generate', '--input', 'examples/integration/request-unsupported.json', '--output', $out) 2
+          Add-Content -Path 'assets\blue-live.css' -Value '/* 변조 */'
+          $t = Run 'tamper' @('verify-package', '.') 1
+          if ($t.ok) { throw '변조를 잡지 못했다' }
+          Write-Host '독립 패키지 · Windows — 통과'
+
+      - name: 결과 올리기
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-windows-result
+          path: ${{ runner.temp }}/보고서 패키지 시험/결과 폴더*
+          retention-days: 7
+          if-no-files-found: ignore

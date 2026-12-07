@@ -29,6 +29,7 @@ Playwright가 없으면 정적 검사만 수행하고 그 사실을 보고한다
 import argparse
 import math
 import os
+import pathlib
 import re
 import sys
 
@@ -338,7 +339,7 @@ def check_render(path, rep, shots=None):
     chrome = need_browser()
     from playwright.sync_api import sync_playwright
 
-    url = "file://" + os.path.abspath(path)
+    url = pathlib.Path(path).resolve().as_uri()
     with sync_playwright() as p:
         br = p.chromium.launch(executable_path=chrome)
         # reduced_motion 으로 연다. 등장 애니메이션이 fill:both 라 재생 전에는

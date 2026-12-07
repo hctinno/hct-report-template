@@ -71,7 +71,7 @@ brand/hct/brand.json
 사용자가 애니메이션 · 효과를 요청하면 **`.claude/skills/blue-report/MOTION.md`** 에서 고른다.
 장을 짤 때는 카드 두 장을 연다 — **`LAYOUTS.md`**(짜임 카드 12종 · 내용 모양별 구조 · 주인공 · 할 것 / 하지 말 것 ·
 복사용 본문)와 **`COMPONENTS.md`**(부품 카드 24종 · 클래스 구조 · 속성 · 토큰 · 복사용 HTML). 생성 파일이므로 고치지 않는다.
-시각 스타일은 조립 목록 `style:` 한 줄 — `h` 사선 패널형(기본 · 적지 않으면 이것) · `a` 프레임형 · `c` 혼합형. 본문 HTML 은 같고,
+시각 스타일은 조립 목록 `style:` 한 줄 — `h` 사선 패널형(기본 · 적지 않으면 이것) · `a` 프레임형 둘뿐(`c` 는 빌드가 거절). 본문 HTML 은 같고,
 맞춤 CSS 는 역할 토큰으로만 짠다(`DESIGN.md` 「2-1」).
 
 ### 2. 덱 고르기와 만들기
@@ -100,6 +100,9 @@ evidence.json   출처 칩 근거(선택)
 python .claude/skills/blue-report/scripts/build_deck.py decks-out/<보고서>/deck.yaml --brand brand/hct/brand.json --single-file -o decks-out/<보고서>.html --pptx decks-out/<보고서>.pptx
 python .claude/skills/blue-report/scripts/check_live.py decks-out/<보고서>.html --shots decks-out/<보고서>-shots
 ```
+
+빌드는 다 만든 덱을 그려 보고 장마다 밀도 · 세로 배치(`data-fit`)를 정한다(`DESIGN.md` 「4-1」). 크기 · 여백은 손으로 맞추지 않는다 —
+검사 31번(본문 균형) 주의가 남은 장은 짜임을 바꾼다.
 
 - **쓰지 않는 것:** 머리띠 · 꼬리띠 · 쪽번호 · 로고 · 워터마크 · 폰트 · 진행선 · 조작판 · 발표 기능,
   표지 · 목차 · 장 간지 · 마무리 · 부록 간지. 빌드가 만든다. 본문에 섞어 쓰면 떼고 주의를 낸다.

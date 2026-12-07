@@ -25,6 +25,7 @@ blue-report.css 의 --br-* 를 읽어 쓴다. 파이썬 쪽에 hex 를 적으면
 import argparse
 import json
 import os
+import pathlib
 import re
 import subprocess
 import sys
@@ -58,7 +59,7 @@ def trend_png(path):
     with sync_playwright() as pw:
         br = pw.chromium.launch(executable_path=chrome)
         pg = br.new_page(viewport={"width": 1000, "height": 1300}, device_scale_factor=3)
-        pg.goto("file://" + os.path.abspath(src))
+        pg.goto(pathlib.Path(src).resolve().as_uri())
         pg.wait_for_timeout(1200)
         pg.locator("svg.fk-line").first.screenshot(path=path)
         br.close()

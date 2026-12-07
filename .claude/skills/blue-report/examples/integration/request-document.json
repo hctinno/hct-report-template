@@ -1,0 +1,12 @@
+{
+ "apiVersion": "1.0",
+ "documentType": "document",
+ "kind": "minutes",
+ "name": "회의록 견본",
+ "formats": [
+  "html",
+  "pdf",
+  "docx"
+ ],
+ "source": "../../assets/doc-minutes.html"
+}

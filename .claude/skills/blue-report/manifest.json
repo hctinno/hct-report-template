@@ -1,0 +1,163 @@
+{
+  "id": "hct-report-template",
+  "name": "HCT 보고서 템플릿",
+  "version": "1.60.0",
+  "apiVersion": "1.0",
+  "compatibleApiVersions": [
+    "1.0"
+  ],
+  "defaultStyle": "h",
+  "supportedStyles": [
+    "h",
+    "a"
+  ],
+  "retiredStyles": {
+    "c": "1.60.0",
+    "b": "—"
+  },
+  "documentTypes": {
+    "presentation": {
+      "purpose": "present",
+      "name": "발표 보고",
+      "kinds": [
+        "deck"
+      ],
+      "formats": {
+        "html": "ok",
+        "pdf": "ok",
+        "pptx": "partial",
+        "docx": "planned"
+      },
+      "defaultFormats": [
+        "html"
+      ]
+    },
+    "document": {
+      "purpose": "document",
+      "name": "문서 보고",
+      "kinds": [
+        "manual",
+        "minutes",
+        "notice",
+        "plan",
+        "policy",
+        "report"
+      ],
+      "formats": {
+        "html": "ok",
+        "pdf": "ok",
+        "docx": "ok"
+      },
+      "defaultFormats": [
+        "pdf",
+        "html"
+      ]
+    },
+    "dashboard": {
+      "purpose": "board",
+      "name": "현황 관리",
+      "kinds": [
+        "exec",
+        "gap",
+        "manage",
+        "task",
+        "team"
+      ],
+      "formats": {
+        "html": "ok",
+        "xlsx": "planned",
+        "pdf": "planned"
+      },
+      "defaultFormats": [
+        "html"
+      ]
+    },
+    "external": {
+      "purpose": "external",
+      "name": "대외 제출",
+      "kinds": [
+        "a",
+        "b",
+        "c"
+      ],
+      "formats": {
+        "html": "ok",
+        "pdf": "ok",
+        "docx": "partial",
+        "pptx": "partial"
+      },
+      "defaultFormats": [
+        "pdf"
+      ]
+    }
+  },
+  "supportedFormats": [
+    "docx",
+    "html",
+    "pdf",
+    "pptx"
+  ],
+  "capabilities": {
+    "presentation": true,
+    "document": true,
+    "dashboard": true,
+    "external": true,
+    "autoLayout": true,
+    "layoutValidation": true,
+    "brandCustomization": true,
+    "speakerNotes": true,
+    "offline": true
+  },
+  "entry": {
+    "cli": "scripts/hct.py",
+    "python": ">=3.9"
+  },
+  "schemas": {
+    "request": "schemas/request.schema.json",
+    "result": "schemas/result.schema.json"
+  },
+  "runtime": {
+    "type": "python",
+    "minimumVersion": "3.9",
+    "pythonPackages": [
+      "pyyaml",
+      "pillow",
+      "playwright"
+    ],
+    "node": {
+      "minimumVersion": "18",
+      "for": [
+        "pptx",
+        "docx"
+      ],
+      "env": "HCT_NODE"
+    },
+    "browser": {
+      "engine": "chromium",
+      "for": [
+        "pdf",
+        "pptx",
+        "autoLayout",
+        "validate"
+      ],
+      "env": "HCT_BROWSER"
+    },
+    "offlineEnv": "HCT_OFFLINE",
+    "os": [
+      "windows-x64",
+      "linux-x64",
+      "macos"
+    ]
+  },
+  "integrity": {
+    "files": "SHA256SUMS",
+    "algorithm": "sha256",
+    "signature": "패키지 zip 의 sha256 은 릴리스에 함께 싣는다 — 전자서명은 docs/METIS_INTEGRATION.md 「무결성」"
+  },
+  "breakingChanges": [
+    {
+      "version": "1.60.0",
+      "change": "style c(혼합형) 제거 — 요청에 style:c 면 종료 코드 2"
+    }
+  ]
+}
