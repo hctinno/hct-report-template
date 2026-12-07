@@ -123,10 +123,13 @@ def write_sums(dst):
 
 
 def vendor_node(dst):
+    npm = shutil.which("npm")                # Windows 는 npm.cmd — 이름만 주면 CreateProcess 가 못 찾는다
+    if not npm:
+        sys.exit("[실패] --vendor-node 에 npm 이 필요하다")
     for d, pkg in (("pptx", "pptxgenjs"), ("docx", "docx")):
         here = os.path.join(dst, d)
         lock = os.path.exists(os.path.join(here, "package-lock.json"))
-        cmd = ["npm", "ci" if lock else "install", "--omit=dev", "--no-audit", "--no-fund", "--silent", "--prefix", here]
+        cmd = [npm, "ci" if lock else "install", "--omit=dev", "--no-audit", "--no-fund", "--silent", "--prefix", here]
         r = subprocess.run(cmd, capture_output=True, text=True)
         if r.returncode != 0 or not os.path.isdir(os.path.join(here, "node_modules", pkg)):
             sys.exit(f"[실패] {d} node_modules — {(r.stderr or r.stdout).strip()[-300:]}")

@@ -164,11 +164,12 @@ def need_node_modules(directory=PPTX_DIR, pkg="pptxgenjs"):
     if _no_install():
         sys.exit(f"[준비 필요] {what} 생성기 의존성(node_modules/{pkg})이 없다 — 배포 패키지가 온전한지 본다.\n"
                  f"  개발 환경이면: cd {directory} && npm install")
-    if not shutil.which("npm"):
+    npm = shutil.which("npm")            # Windows 는 npm.cmd — 이름만으로는 실행되지 않는다
+    if not npm:
         sys.exit("[준비 필요] npm 이 없다. Node.js 를 설치한다 — https://nodejs.org")
     if _no_install():
         sys.exit(f"[준비 필요] {what} 생성기 의존성이 없다.\n  실행: cd {directory} && npm install")
-    _run(["npm", "install", "--silent", "--prefix", directory], f"{what} 생성기 의존성 설치")
+    _run([npm, "install", "--silent", "--prefix", directory], f"{what} 생성기 의존성 설치")
     if not os.path.isdir(os.path.join(directory, "node_modules", pkg)):
         sys.exit(f"[준비 실패] npm install 후에도 {pkg} 가 없다: {directory}")
 
