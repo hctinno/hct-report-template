@@ -14,6 +14,190 @@ claude plugin marketplace update hct-tools   # 최신판 받기
 
 ---
 
+## 1.59.0 — 2026-12-02
+
+**스타일 H 마무리 장 · 보고 순서(목차) 장 새 디자인.**
+
+보고 순서(목차) — 표처럼 늘어선 목록이 밋밋했다(시안 T1~T4 중 T2 채택).
+- 왼쪽 좁은 사선 패널(위 36%, 간지와 같은 기울기 높이 × 0.3)에 「보고 순서」와 장 이름 줄, 오른쪽에 큰 번호(가는 글자) · 장 이름 · 설명 목록.
+  장이 6개를 넘으면 줄 간격 · 번호를 줄여 한 화면에(`.bl-agenda:has(> li:nth-child(6))`). 행 높이는 내용대로(긴 부록 설명이 모든 행을 늘리지 않게).
+- 빌드: H 목차에 `bl-sl--agenda bl-sl--panel-l`(머리 탭 · 꼬리띠 · 마크 규칙은 간지와 같다), 제목은 대시 없이 「보고 순서」 + 장 이름 줄.
+- PowerPoint: 목차용 좁은 패널 그림(`panel.js` side `a`) · 레이아웃 「HCT 보고 순서」 · 오른쪽 번호 목록.
+- `check_live.py` 패널 판정에 목차 패널 폭(36%) 반영.
+
+마무리 — 표지와 같은 패널 대신 가운데 메시지. 표지와 마무리가 똑같아 끝맺음이 약했다.
+- 밝은 지면 가운데에 위 문장(CI) → 메시지(가는 글자 + 굵은 딥 블루 핵심구) → 두 줄 선(딥 블루 + CI, A4 문서 머리말과 같은 언어) →
+  질의응답(벌린 글자) → 출처 줄. 오른쪽 사선 패널은 표지에만 남긴다(`blue-style.css` · `build_deck.py`).
+- 마크 · 워터마크는 밝은 면용으로 — 빌드 · `check_live.py` 「마크 배경 짝」이 「H 표지만 패널 위」로 판정.
+- PowerPoint(`pptx/template.js` · `from_deck.js`)도 같은 짜임 — 머리 탭 · 가운데 메시지 · 두 줄 선 · 질의응답 · 출처 줄.
+- 문서: `DESIGN.md` · `CLAUDE.md` · `brand/hct/README.md`. 시안 비교(A~E)는 사용자 검토 후 A 채택.
+
+## 1.58.0 — 2026-11-28
+
+**A4 문서 머리말 · 꼬리말을 스타일 H 계열 두 줄 선으로.** 기본 양식 `hct-official` 의 글꼴(명조 본문 · 고딕 장 제목)은 그대로 두고
+머리말 · 꼬리말만 바꿨다. A4 에는 사선을 쓰지 않는다.
+- **머리말**: 왼쪽 문서명(본문 명조 12pt 굵게 · `--br-deep`) · 오른쪽 로고 8mm · 아래 두 줄 선(딥 블루 0.6mm + 0.5mm 띄우고 CI 블루
+  0.25mm). 이전의 위 파란 띠 · 노랑 + 파랑 이중 띠 · 가운데 넓게 벌린 문서명을 걷어냈다.
+- **꼬리말 신설**: 위 가는 딥 블루 선 · 왼쪽 「{company} · {title}」 · 오른쪽 「{page} / {pages}」 · 본문 명조.
+- **수치 타일(`.x-kpis`) 표 짜임으로**: 면 · 둥근 모서리 · 22pt 큰 숫자 카드 격자가 대시보드처럼 보여 — 양식 표와 같은 청록 머리 칸 ·
+  값 칸 · 표 선으로(HTML `archive/doc-report.html` · Word `from_doc.js` `kpis()`). Word 는 지표마다 한 칸(이름 → 값 → 증감)이라
+  글자 순서가 HTML 과 같다.
+- **양식 정의 확장**(`build_form.py` · `from_doc.js`): `split` 머리말에 띠를 둘 때 문서명 글꼴 · 크기 · 굵기 · 색(`header.title.color`),
+  꼬리말 글꼴 `footer.font`(`body` · `heading`). HTML · PDF · Word 가 같은 값을 읽는다.
+- **본문 12pt → 11pt**(`type.body.size`) — 표 · 문서 정보 표 · 목록도 따른다. 문서 제목 20pt · 장 제목 13pt · 표지는 그대로.
+- **색 — B 팔레트(딥 블루 모노)**: 청록 면(`--br-form-chapter`)을 걷고 딥 블루 한 계열 + 회색 + 경고 빨강만.
+  표 머리 · 문서 정보 · 결재란 이름 칸 `--br-tint` + 딥 블루 글자, 가는 괘선 새 토큰 `--br-form-rule`(#9aa7b8 — 칸이 갈리게 흰 지면 대비 2.4:1), 장 번호 칸 딥 블루 면 +
+  흰 숫자(양식 `h1.box.numberColor` 신설), 표지 막대 CI 블루. **모든 A4 양식 공통**: 주의 · 안내 상자를 가는 회청 테두리 + 옅은 면으로
+  (노랑 면 · 색 테두리 제거, 색은 머리 글자에만 · 경고 상자만 옅은 빨강 테두리), 상태 칩은 면 없이 테두리(주의 · 미달만 빨강), 지표 증감은 나쁜 값만 빨강, 보조 막대는 `--br-mark-mute`.
+  Word(`from_doc.js`)도 같다. Word 표의 숫자 열 머리도 오른쪽 정렬(HTML 과 같게). 목차는 Word 에서도 쪽 사이에서 갈라지지 않게 줄을 붙인다.
+- **왼쪽 시작선 하나**(`hct-official` `space.indent` 5mm → 0): 절 제목 · 문단 · 표 · 막대 · 상자 · 그림이 같은 선에서 시작한다.
+  목록만 표시를 걸어 들여 쓴다(표시 1mm · 글 5mm). 절 제목은 굵게(`type.h2.weight` 700).
+- **쪽 나눔 엔진**(`doc-viewer.js` · `from_doc.js`): 장 · 절 제목과 그 바로 뒤 도입 문단을 다음 블록과 한 덩어리로 넘긴다.
+  긴 표는 행 단위로 나누고 다음 쪽에 머리 행을 되풀이한다(이 쪽 3행 · 다음 쪽 2행 이상일 때만 — 아니면 통째로 넘김).
+  **장 제목을 표가 아닌 문단 하나로**(HTML · Word 같은 모양 — 위아래 딥 블루 선 · 번호 꼬리표 · 제목): 표는 「다음 문단과 함께」가
+  프로그램마다 달라 목차 · 개요 제목만 앞 쪽에 남았다. 문단은 MS Word · LibreOffice · 한컴 모두 지킨다.
+  **규칙을 검사로**: `check_doc.py` 「쪽 끝 제목」(렌더한 쪽이 제목 · 제목+도입 문단으로 끝나면 실패), `check_docx.py`
+  「제목 쪽 끝 방지」(표 안 제목 · 「다음 문단과 함께」 없는 제목이 있으면 실패).
+- **표지 새 디자인**(가운데 정렬): 오른쪽 위 로고 · 문서명(명조 26pt 굵게 · 딥 블루) · 부제 · 두 줄 선(머리말과 같은 딥 블루 + CI 블루) ·
+  아래 문서 정보 줄(`data-doc-no` · 새 속성 `data-doc-dept` · `data-doc-date`, 빈 칸은 빠짐) · 회사명. 양식 `cover` 에 `logo` · `subtitle` · `rule` · `meta` 신설(옛 `bar` 대체).
+  머리말 · 꼬리말 · 쪽번호를 두지 않는다. 쪽번호는 본문 첫 쪽이 1, 전체 쪽수는 본문 쪽수(Word 는 표지를 따로 구역에 두고
+  `SECTIONPAGES`). 표지 회사명은 꼬리말과 같은 `{company}`.
+- **숫자 글꼴 = 본문 글꼴**(`--bd-font-num`, 양식이 생성): 표 숫자 · 쪽번호 · 목차 쪽 · 막대 값이 HTML 에서도 Word 처럼 본문 글꼴.
+- **공용 부품 `bd-kpis` · `bd-bars`**(`blue-doc.css`): 보고서 견본 한 장의 맞춤 CSS(`x-kpis` · `x-bars`)를 공용으로 올렸다 —
+  새 문서가 CSS 를 복사하지 않아도 된다. Word 변환은 옛 `x-` 이름도 읽는다. 그림 상자 테두리는 양식 표 괘선색.
+- **A4 종합 견본 `a4plan`**(`assets/archive/doc-plan.html`, 20쪽 안팎): 표지 · 요약 표 · 목차(하위 항목) · 수치 표 · 표(합계 · 격자 · 넓은 표 · 칩) ·
+  막대 · 그림 2장 · 절차 · 조문 · 안내/주의/경고 상자 · 결재란 · 부록을 한 문서에 다 쓴 기준 견본. 표 합계 · 비율은 서로 맞춰 두었다.
+  `apply_brand.py --deck a4plan` · `hct.py new document --kind plan`, `verify_repo.py` 의 A4 문서 → Word 대상에 넣었다.
+- **A4 견본 5종 전면 개편**(a4plan 기준 짜임): 사내 보고서(요약 표 · 수치 표 · 실적 · 요인 · 수익성 · 리스크 · 일정 · 요청 · 결재, 숫자 정합) ·
+  회의록(목적 · 안건 표 · 안건별 보고/논의/남은 쟁점 · 결정 · 후속 조치 · 다음 회의 · 첨부 · 확인란) · 공지(1쪽 — 전후 비교 표 · 기한 단계 ·
+  흔한 위반) · 규정(표지 · 목차 · 용어 표 · 승인 절차 · 위반 시 조치 표 · 별표 · 개정 이력) · 매뉴얼(표지 · 목차 · 준비물 표 · 화면 그림 +
+  번호 표 · 절차 · 상태 칩 표 · 문제 해결). 매뉴얼의 「화면 캡처 자리」 빈 상자를 실제 화면 그림으로 바꿨다.
+- **A4 작성 규칙**을 `agent-skill/hct-report/design/RULES.md` 「3」 · 스킬 README · `docs/CODEX_DECK_PROMPT.md` 에 — 견본에서 시작, 결론 먼저,
+  장 · 절 번호, 시작선 하나, 표 합계 맞춤, 수치 표 · 막대 쓰임, 그림은 실제 이미지, 상자 셋, 표지 속성, 쪽 끝 제목 금지.
+- 문서: `forms/README.md` · `agent-skill/hct-report/design/BRAND.md` · `SKILL.md` · `README.md` · `AGENTS.md` · `docs/CODEX_DECK_PROMPT.md`.
+
+## 1.57.0 — 2026-11-28
+
+**스타일 H(사선 패널형)를 기본 시각 스타일로.** 2016 CI 서식의 기운과 최신 덱 구조를 합친 새 스타일이다. 조립 목록에
+`style:` 을 적지 않으면 H 로 조립한다. A(프레임) · C(혼합)는 `style: a` · `style: c` 로 그대로 쓴다.
+- **H 의 틀**(`blue-style.css` 「H」 · `build_deck.py`): 표지 · 마무리는 밝은 지면 + 같은 오른쪽 사선 패널(딥 블루 그라데이션 —
+  요소 자기 상자 기준 한 가지 조리법), 장 간지 · 부록 간지는 그 거울상(왼쪽 패널 · 큰 번호 300). 사선 기울기는 하나(가로 이동 =
+  세로 높이 × 0.3)이고 패널과 본문 장 머리 탭에만 쓴다 — 본문 상자는 직각. 로고는 장마다 하나, 워터마크는 모든 장 같은 크기 · 자리.
+  마무리는 밝은 지면. 빌드가 `bl-sl--panel`(오른쪽) · `bl-sl--panel-l`(왼쪽)을 달고 마크 · 워터마크의 `data-on` 을 패널에 맞춘다.
+- **발표 화면 대비(H 전용)**: 회의실 프로젝터가 흰색 · 옅은 회색 · 연하늘을 가르지 못하는 문제 — 옅은 면(`--br-tint`)을 흰 카드 +
+  CI 테두리로, 보조 글자 · 괘선을 진하게(`--br-text-2-hi` · `--br-text-3-hi` · `--br-line-hi`), 물린 비교 막대는 회색 대신 중간 파랑.
+- **CI 블루 교체(전 스타일)**: `--br-cobalt` · `--br-cat-1` · `--br-data-2` 를 `#2f4a9c` → `#0054a4`(2016 CI). 지면 대비 7.10:1.
+  `--br-deep` `#08275e` 추가. `blue-pattern.css` · 뷰어도 같이. **로고를 2016 CI 판으로**(`brand/hct/`).
+- **`make_logo_variants.py`**: 투명 배경 PNG 를 넣으면 투명 화소가 검정이 되어 통째로 잉크로 잡히던 버그 — 흰 바탕에 먼저 합성한다.
+- **새 부품 넷**(부품 카드 20 → 24종): 작은 막대 `bl-spark`(지난 값 속 빈 막대 · 음수 · 미확인 「?」) · 아이콘 카드 `bl-icards`(카드 안
+  가운데 정렬 · 머리띠형) · 비교 막대 `bl-cmpbars`(지난 값 속 빈 · 지금 값 꽉 찬) · 직선 연표 `bl-tline`(위아래 번갈아 · 큰 사건 채운 점).
+  같은 대상은 덱 전체에서 같은 `data-c` — 실전 견본 `examples/hct-analysis/`(에이치시티 기업 분석 20장).
+- **PowerPoint**: `pptx/panel.js` 가 H 패널 · 머리 탭을 CSS 와 같은 조리법으로 PNG 로 그리고(외부 모듈 없음), `template.js` 에 H 레이아웃
+  6종(`--style h` 기본 · `--style a` 옛 판). `deck_to_pptx.py` 가 덱의 스타일을 읽어 `from_deck.js` 가 그 레이아웃 · 글자색으로 조립한다.
+- **검사**: `check_live.py` — H 의 패널 장 마크 · 워터마크 짝, 패널(::before 그라데이션) 위 글자를 대비 판정에서 뺀다, 새 부품 라벨 계열.
+  `verify_repo.py` — 기본(H) 견본 넷 + 기준 견본을 A · C 로 한 번씩 더 조립. `check_deck.py` 허용 hex 에 CI 블루 · 딥 블루.
+- 문서: `DESIGN.md` 「2-1」 세 스타일 표 · H 규칙 · 발표 화면 대비 · 카드 가운데 정렬 · 대상별 색. `CLAUDE.md` · `AGENTS.md` ·
+  `docs/CODEX_DECK_PROMPT.md` · `SKILL.md` · `brand/hct/README.md` · 결정 기록 `references/decisions/스타일H_2026-11.md`.
+
+## 1.56.0 — 2026-11-26
+
+**회사 공식 문서 양식을 A4 기본으로.** 사내 규정 · 강령 원본(윤리강령 11쪽)을 재서 양식 정의 `forms/hct-official.json` 을 만들고
+A4 문서의 기본 양식으로 삼았다. HTML · PDF · Word 가 이 파일 하나로 함께 바뀐다. 블루 리포트 표준 A4 는 `hct-standard` 로 남아
+FCC/KC 대외 보고서(`data-form="hct-standard"`)가 쓴다 — 그 화면은 바꾸기 전과 픽셀 대조 동일.
+- **양식 짜임 선택지**(`build_form.py` · `doc-viewer.js` · `docx/from_doc.js` 가 같이 읽는다): 본문 · 제목 글꼴(`font.body/heading` —
+  HTML sans/serif, Word 글꼴 이름) · 양쪽 정렬 · 들여쓰기 · 머리말 `logo-title`(로고 + 가운데 문서명, 짧은 제목만 넓게 벌림) ·
+  위아래 띠(`header.bands`) · 꼬리말 없음 · 장 제목 `box`(위아래 선 + 번호 칸) · 장 번호 `roman`(1. → Ⅰ) · 글머리 표시 · 호 번호 `circled` ·
+  절차 번호 `decimal` · 목차 `plain` · 표지(`cover.mode` off · opt-in · always) · 쪽 흘림(`page.breaks: flow` — HTML 은 뷰어가 넘친 블록을
+  다음 쪽으로 옮기고 제목이 쪽 끝에 홀로 남지 않게 한다, Word 는 흘려 나눈다). 빠진 항목은 기본값(`DEFAULTS`)을 쓰고, Word 생성기는
+  `doc_to_docx.py` 가 기본값을 채워 넘긴 양식을 읽는다.
+- **양식 여럿을 한 CSS 에**: 기본 양식은 `:root`, 나머지는 `.bd-doc[data-form="<id>"]` 범위. 문서가 `data-form` 으로 고르고, Word 도 따른다.
+  뷰어는 양식 값을 `.bd-doc` 에서 읽는다. `hct.py form` 은 기본 양식과 다른 양식을 보여 준다.
+- **토큰**(`blue-report.css`): 회사 공식 문서 양식 색 4개 — `--br-form-band`(#3a8ec3) · `--br-form-band-2`(#f0da2c) · `--br-form-chapter`(#a4d6dd) ·
+  `--br-form-cover-bar`(#188cf9). 원본 이미지에서 잰 값이며 A4 양식의 틀에만 쓴다.
+- **명조 글꼴**: `assets/fonts/NotoSerifKR-{Regular,Bold}.subset.woff2`(SIL OFL 1.1, KS X 1001 + 로마 숫자 · 원문자) ·
+  `scripts/make_serif_subset.py`(npm @fontsource/noto-serif-kr 조각을 합쳐 자른다 · `--check`). 명조를 쓰는 양식만 `@font-face` 를 싣는다.
+  Word 는 「바탕」 · 「맑은 고딕」을 적는다(바탕은 재배포 불가라 HTML 에 넣지 않는다).
+- 견본: 규정 · 매뉴얼에 `data-doc-cover="yes"`(공식 양식에서 표지). FCC/KC 14종은 `build_fcc_templates.py` 가 `data-form="hct-standard"` 를 단다.
+- `check_docx.py`: 글꼴 두 벌(본문 · 제목)을 양식에서 읽고, 쪽번호 필드는 꼬리말에 `{page}` 가 있을 때만, 문서번호는 머리말에 쓸 때만 본다.
+  장 번호를 양식이 바꾸면(Ⅰ · 번호 칸) 번호를 빼고 대조, 목차 쪽번호를 감추는 양식이면 그것도 뺀다. 흘림 양식은 쪽수를 대조하지 않는다.
+- `verify_repo.py` 「A4 양식 정의」: 모든 양식 검사 · CSS 일치 · 명조 서브셋 글자(fontTools 가 있으면).
+- 아직 정하지 못한 것: 규정 · 강령 조문의 「~한다」 문체가 검사기의 개조식 규칙에 걸린다(회사 결정 필요 — `forms/README.md`).
+- **GitHub 에서 스킬 설치**: 저장소에 펼친 설치본 `skills/hct-report/`(`build_hct_skill.py --publish`)를 둔다. 새 PC 는
+  `gh skill install hctinno/hct-report-template hct-report --agent codex --scope user`(Goose 는 `--agent goose`, 새 판 `--force`) 한 줄.
+  verify 가 설치본이 원본과 같은지 대조한다(`--check-published`). `INSTALL.md` 에서 묶은 날짜를 빼 같은 판이면 같은 파일이 나오게 했다.
+
+## 1.55.0 — 2026-11-26
+
+**A4 양식을 정의 파일 하나로.** 회사 양식을 받아 반영할 수 있게, A4 문서의 양식 값을 CSS 와 Word 생성기에 따로 적지 않고
+`forms/<id>.json` 한 곳에 모았다. HTML · PDF 와 Word 가 같은 파일을 읽는다. 기본 양식(`hct-standard`)의 HTML 은 바꾸기 전과
+화면이 같다(A4 5종 · FCC/KC 견본 18쪽 픽셀 대조 동일).
+- `forms/hct-standard.json`(새) · `forms/README.md`(새): 지면 · 여백 · 글꼴(Word) · 표제 · 부제 · 장 · 절 · 본문 · 보조 크기와 색 역할 ·
+  간격 · 머리말 · 꼬리말 짜임(왼쪽 · 오른쪽 — 로고 · 문서번호 · 문서명 · 회사, 꼬리말 글 틀 `{company}` `{title}` `{docNo}` `{page}` `{pages}`) ·
+  문서 정보 표 · 표 · 상자 모서리 · 결재란(기본 칸 · 높이 · 선) · Word 번호 모양 · 쪽 나눔. 색은 토큰 이름, 길이는 px · pt · mm.
+- `scripts/build_form.py`(새): 양식 검사(hex · 없는 토큰 · 단위 없는 길이 · 본문 10.5pt · 보조 9pt 하한 · 모르는 머리말 항목 · 자리표시자)
+  후 `blue-doc.css` 의 `/* <form …> */` 생성 블록(--bd-* 변수)을 쓴다. `--check` 는 다르면 실패. `blue-doc.css` 는 양식 값을
+  직접 적지 않고 그 변수만 쓴다.
+- `assets/doc-viewer.js`: 머리말 · 꼬리말 짜임이 기본과 다른 양식이면 양식대로 다시 짠다(기본 양식이면 건드리지 않는다).
+- `docx/from_doc.js`: 여백 · 크기 · 색 · 머리말 · 꼬리말 · 문서 정보 표 · 표 · 결재란 · 번호를 양식에서 읽는다(치수 · hex 를 적지 않는다).
+  `doc_to_docx.py` 는 HTML 이 쓴 양식(`--bd-form`, 한 파일 HTML 은 안에 품고 있다)을 따른다 — HTML 과 Word 가 다른 양식을 쓰지 않는다.
+- `scripts/check_docx.py`: 글꼴 · 글자 하한을 양식에서 읽고, 여백이 양식과 같은지 본다.
+- `scripts/hct.py`: `form`(지금 양식 보기 · `--use` 로 바꾸기) 추가. `new document` 가 양식의 결재란 칸을 견본에 찍는다.
+- `verify_repo.py`: 「A4 양식 정의」 점검 — 양식 검사 · CSS 일치, 그리고 시험용 양식(`forms/_test/test-classic.json` — 가운데 표제 ·
+  격자 표 · 다른 여백 · 머리말 좌우 바꿈 · 「- n -」 쪽번호 · 결재 4칸)으로 바꾸면 HTML 과 Word 가 함께 바뀌는지 복사본에서 본다.
+
+## 1.54.0 — 2026-11-25
+
+**A4 문서를 Word 로도.** 회의록 · 사내 보고서 · 규정 · 매뉴얼 · 공지 5종이 HTML 원본 하나에서 Word(.docx)로도 나온다.
+그림으로 찍지 않고 글자 · 표 · 목록 · 상자를 전부 Word 글자와 표로 옮긴다 — Word 에서 고칠 수 있다.
+- `scripts/doc_to_docx.py`(새) · `docx/from_doc.js`(새, npm `docx`): `.bd-doc` HTML → manifest → .docx. 공통 부품 13가지를
+  Word 로 옮긴다 — 머리글(로고 · 문서번호) · 바닥글(회사명 · 문서명 · 쪽번호 필드 n / 전체) · 표제 · 부제 · 문서 정보 표 ·
+  제목 1 · 제목 2 · 본문 · 글머리 목록 · 규정 호 (1)(2) 글자 번호 · 표(머리글 행 반복) · 강조어 · 상태 칩(문자 스타일) ·
+  강조 상자 · 절차(자동 번호 ①②③) · 목차(점선 탭) · 그림 · 결재란. 사내 보고서의 수치 타일 · 가로 막대는 표로 그린다.
+  쪽 나눔은 HTML 의 쪽 경계와 같다. 색 · 글꼴은 `pptx/tokens.js`(= `blue-report.css` 토큰), 로고는 brand.json.
+  한글 · 숫자 사이 Word 자동 띄움을 끈다. 모르는 부품은 글자를 살려 문단으로 옮기고 「주의」를 낸다.
+- `scripts/check_docx.py`(새): Word 판 검사 — 필수 부품 · ZIP 폴더 항목 · 글꼴(Pretendard 만) · 색(토큰만) · 9pt 하한 ·
+  머리글 로고 · 바닥글 쪽번호 필드 · HTML 글자 누락(어절 순서 대조) · 제목 수를 실패로, LibreOffice 렌더 쪽수 차이 · 빈 문서번호를 주의로.
+- `scripts/hct.py`: 문서 보고의 `docx` 를 「없음」에서 「됨」으로. `build --formats docx` 가 HTML 검사 → Word 변환 →
+  `check_docx.py` 까지 하고, 실패가 있으면 완료로 치지 않는다. `check <파일>.docx [--html 원본]` 도 받는다.
+- `scripts/ensure_deps.py`: `need_node_modules(폴더, 패키지)` — Word 생성기 의존성(`docx/`)도 첫 실행에 스스로 받는다.
+- `scripts/check_deck.py`: 본문 폰트 점검이 **PC 에 Pretendard 가 설치돼 있으면 실패**하던 것을 고쳤다. 글꼴 목록 첫째
+  'Pretendard' 가 시스템 글꼴로 잡혀 내장 'Pretendard Variable' 이 한 번도 불리지 않았기 때문이다(Office 용으로
+  Pretendard 를 설치한 PC 에서 난다). 아직 안 불린 내장 글꼴은 직접 불러 본다 — 글꼴 파일이 없으면 여전히 실패한다.
+- `verify_repo.py`: 「A4 문서 → Word」 점검 추가 — 5종 변환 · `check_docx.py` 실패 0 · 모르는 부품 0. 에이전트 스킬 점검은
+  묶음 안에서 회의록 Word 를 만들어 검사까지 통과하는지, 없는 형식(현황판 xlsx)을 거절하는지 본다.
+- 에이전트 스킬 `hct-report`: 설명 · 순서 · `design/COMPONENTS.md`(A4 부품 → Word 대응표) · `RULES.md`(Word 판 규칙과 검사) ·
+  `BRAND.md`(Word 글꼴 · 크기, A4 로고 자리는 머리말 왼쪽으로 바로잡음)를 갱신. Word 가 필요해도 HTML 원본에 쓰고 `.docx` 를
+  직접 짜지 않게 한다. 같은 「월간 보고」라도 결재 · Word 면 문서 보고로 고르게 하고, 산출물 위치와 문서번호를 모를 때
+  쓰는 법(「문서번호 확인 필요」)을 적었다 — 하위 에이전트 시험 2건(회의록 Word · 보고서 PDF+Word)에서 나온 질문이다.
+
+## 1.53.0 — 2026-11-25
+
+**한 보고서를 HTML · PowerPoint 둘 다로.** PowerPoint 레이아웃 템플릿과 A4 사내 보고서를 더했다. 모두 기존 토큰 · 로고 · 검사기를 그대로 쓴다.
+- **에이전트 스킬 `hct-report`**(새) — Codex · Goose 등 Agent Skills 표준을 읽는 에이전트용. GitHub 주소 없이
+  `~/.agents/skills/hct-report` 에 설치하면 홀로 돈다. `scripts/build_hct_skill.py` 가 엔진(`.claude/skills/blue-report`) ·
+  브랜드(`brand/hct`) · 진입부(`agent-skill/hct-report/` — `SKILL.md` · `design/BRAND · COMPONENTS · RULES`)를 묶고 규격을
+  검사한다(`--install` 로 설치). 에이전트는 `scripts/hct.py` 하나로 일한다 — `formats`(목적 5 × 형식 표) · `new`(뼈대) ·
+  `build`(형식들 + 검사기 자동 선택) · `check`. 없는 조합(문서 보고 Word · 보드 엑셀 · 웹 게시)은 만들지 않고 대안을 내며
+  종료 코드 2. 본문에 적은 토큰 밖 색은 검사기가 주의로 내더라도 `hct.py` 가 실패로 막는다. 1.52.0 기준을 따른다 —
+  `new present` 가 `style: c`(혼합형 · 권장)를 넣고, 진입부가 짜임 · 부품 카드(`LAYOUTS.md` · `COMPONENTS.md`)로 이끌며
+  보고 요지는 흐름형(`bl-gist--flow`), 결정 요청 판은 「무엇을 · 언제까지 · 안 하면」을 채우게 한다.
+- `scripts/deck_to_pptx.py`(새) · `build_deck.py --pptx`: 라이브 HTML 덱에서 PowerPoint 판을 뽑는다. 표지 · 목차 · 장 간지 ·
+  마무리 · 부록 간지와 장 제목 · 리드 · 발표자 노트는 PowerPoint 글자(편집 가능), 본문 도식은 3840px 그림으로 HTML 과 같은
+  자리에. 제목이 본문 칸 안에 섞인 장(보고 요지)은 장 전체를 그림 한 장으로. 단계 전개 · 애니메이션은 펼친 끝 모습으로 찍는다.
+  내용은 HTML 한 곳에만 있다 — 두 판을 따로 고치지 않는다. 조립은 `pptx/from_deck.js` 가 template.js 레이아웃으로 한다.
+- `pptx/template.js`(새): PowerPoint 「홈 → 새 슬라이드」에서 고르는 레이아웃 6종(HCT 표지 · 장 간지 · 제목만 ·
+  제목+본문 · 2단 비교 · 마무리)과 쓰는 법 견본 11장. `build.js` 가 내용이 정해진 덱을 찍어 낸다면 이것은 빈 틀이다.
+  색 · 격자는 `tokens.js`, 로고 · 워터마크는 brand.json 에서 읽고, 테마 색 구성표와 글꼴(Pretendard)을 HCT 값으로 쓴다.
+  글자 하한 12pt(24px). 출력은 `decks-out/`.
+- `pptx/brand.js`(새): brand.json 읽기를 `build.js` 에서 떼어 두 생성기가 함께 쓴다. 동작 변화 없음.
+- `assets/archive/doc-report.html`(새) · `--deck a4report`: A4 사내 보고서 3쪽 — 요약(요청 상자) · 수치 타일 ·
+  실적 표 · 막대 · 리스크 · 추진 일정 · 요청 표 · 결재란. `blue-doc.css` 위에 `x-` 맞춤 부품 둘(수치 타일 · 가로 막대)만
+  더했다. `check_doc.py` 12항목 실패 0.
+- `verify_repo.py`: A4 문서 목록에 `doc-report.html` 추가. 「PPTX 템플릿」 점검 추가 — 레이아웃 수 · 견본 수 ·
+  토큰 밖 색 · 12pt 미만 글자 · 흘린 글자 · 테마 글꼴. 「HTML → PPTX」 점검 추가 — 조립 견본 standard 를 PowerPoint 로
+  옮겨 장 수 · 장 제목 · 발표자 노트가 HTML 과 맞는지와 같은 잣대(색 · 글자 크기 · 글꼴)를 본다. 「에이전트 스킬 hct-report」
+  점검 추가 — 묶음 규격 · 묶음 안에서 문서 보고 생성과 검사 · 없는 형식 거절.
+
 ## 1.52.0 — 2026-11-22
 
 **관리보드를 HCT 웹 디자인 템플릿 v2.1.0 으로 · 카드를 원본에서 뽑는다.** 웹 템플릿이 부품을 「구조 → 토큰 →
@@ -36,7 +220,6 @@ claude plugin marketplace update hct-tools   # 최신판 받기
   남색 선 · 300 ↔ 900 제목 · 어두운 간지 · 마무리 · 표지 광선 · 그라데이션 막대, 권장). 띠를 모두 걷은 B 안은 시안 비교 뒤 뺐다.
   머리띠 마크 짝 규칙을 스타일별로(A 반대 · C 같음) — `build_deck.py` 가 달고 `check_live.py` 11번이 같은 규칙으로 본다.
   `verify_repo.py` 가 기준 견본을 C 로도 조립해 검사. `DESIGN.md` 「2-1」.
-  C 의 어두운 장(표지 · 간지 · 마무리) 제목 앞말은 500 — 흰 글자가 번져 300 은 가늘어 보였다. 마무리 강조어도 밴드 대신 굵기 · 색.
 - 워터마크가 가려지지 않게 — 본문 뒤(z-index:-1)에서 본문 위로 올리고 섞기로 칠한다(밝은 장 곱하기 · 어두운 장 스크린).
   카드 · 띠 · 표 바탕이 로고를 덮어 자르던 문제. 라이브 계통(`blue-live.css`) 전체 · 두 스타일 공통.
 - 보고 요지 흐름형(`bl-gist--flow` · 새) — 결론 한 줄 · 현황 → 실행 → 판정 3단 큰 수치 · 결정 요청 옅은 띠.

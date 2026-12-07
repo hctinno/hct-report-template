@@ -1,0 +1,247 @@
+{
+  "_설명": "회사 공식 문서 양식 — 사내 규정 · 강령 원본(윤리강령, HWP)을 잰 값. HTML · PDF(blue-doc.css 생성 블록)와 Word(docx/from_doc.js)가 이 파일을 읽는다. 색은 blue-report.css 토큰 이름, 길이는 px · pt · mm.",
+  "_출처": "윤리강령 원본 11쪽(A4, 150dpi 이미지)에서 잰 값 — 머리말 띠 · 로고 · 문서명 위치, 본문 글자 높이 · 줄 간격 · 들여쓰기, 장 제목 상자 크기 · 색, 표지 문서명 · 막대 · 회사명 위치.",
+  "id": "hct-official",
+  "name": "HCT 공식 문서 (규정 · 강령 양식)",
+  "version": "1.0.0",
+  "page": {
+    "size": "A4",
+    "margin": {
+      "top": "12.5mm",
+      "right": "10mm",
+      "bottom": "15mm",
+      "left": "20mm"
+    },
+    "_margin설명": "원본은 왼쪽 20mm · 오른쪽 10mm(제본 여백으로 보인다). 머리말은 위 12.5mm 에서 시작한다.",
+    "breaks": "flow",
+    "_breaks설명": "authored — 원본 HTML 의 쪽(.bd-page) 그대로(넘치면 검사 실패). flow — HTML · Word 모두 글을 이어 흘려 쪽을 저절로 나눈다(장 제목이 쪽 끝에 홀로 남지 않게)."
+  },
+  "font": {
+    "body": {
+      "web": "serif",
+      "word": "바탕"
+    },
+    "heading": {
+      "web": "sans",
+      "word": "맑은 고딕"
+    },
+    "_설명": "본문은 명조(원본 HWP 바탕 계열). HTML · PDF 는 내장 Noto Serif KR, Word 는 「바탕」. 장 제목 · 목차 장 줄은 굵은 고딕."
+  },
+  "type": {
+    "title": {
+      "size": "20pt",
+      "weight": 700,
+      "color": "text",
+      "align": "center",
+      "font": "body"
+    },
+    "subtitle": {
+      "size": "12pt",
+      "color": "text-2",
+      "font": "body"
+    },
+    "h1": {
+      "size": "13pt",
+      "color": "deep",
+      "font": "heading",
+      "style": "box",
+      "numeral": "roman",
+      "box": {
+        "numberWidth": "10mm",
+        "fill": "deep",
+        "rule": {
+          "width": "1pt",
+          "color": "deep"
+        },
+        "height": "10.6mm",
+        "numberColor": "card"
+      }
+    },
+    "h2": {
+      "size": "12pt",
+      "color": "text",
+      "weight": 700,
+      "font": "body"
+    },
+    "body": {
+      "size": "11pt",
+      "color": "text",
+      "lineHeight": 1.75,
+      "align": "justify",
+      "font": "body",
+      "_설명": "1.58 — 본문 11pt(원본 12pt 에서 한 단계 줄임). 표 · 문서 정보 표도 이 크기를 따른다"
+    },
+    "small": {
+      "size": "9pt"
+    },
+    "key": {
+      "color": "text"
+    }
+  },
+  "space": {
+    "titleAfter": "6mm",
+    "subtitleAfter": "8mm",
+    "h1Before": "12mm",
+    "h1After": "8mm",
+    "h2Before": "7mm",
+    "h2After": "0px",
+    "paraAfter": "0px",
+    "listItemAfter": "0px",
+    "blockAfter": "4mm",
+    "indent": "0px",
+    "_indent설명": "1.58 — 0. 절 제목 · 문단 · 표 · 막대 · 상자 · 그림이 모두 같은 왼쪽 선에서 시작한다(원본은 본문만 5mm 들여 써 표 · 상자와 시작선이 갈렸다). 목록만 표시를 걸어 들여 쓴다"
+  },
+  "list": {
+    "marker": "-",
+    "textIndent": "5mm",
+    "hang": "4mm",
+    "_설명": "「- 세부」 — 표시는 왼쪽 선에서 1mm, 글과 이어지는 줄은 5mm(1.58 — 본문 시작선 0 기준)"
+  },
+  "numbering": {
+    "legal": "circled",
+    "steps": "decimal",
+    "_설명": "규정 호 번호 — ({n}) 또는 circled(①②…⑳). 절차 번호 — decimalEnclosedCircle(①②, HTML 은 남색 원) 또는 decimal(1. 2.)"
+  },
+  "header": {
+    "_설명": "1.58 — 머리말을 H 계열로: 왼쪽 문서명(딥 블루 · 본문 글꼴) · 오른쪽 로고 · 아래 두 줄 선(굵은 딥 블루 + 가는 CI). 사선 없음. 이전 판(파랑 · 노랑 이중 띠 · 가운데 문서명)은 git 기록에 있다",
+    "layout": "split",
+    "left": "title",
+    "right": "logo",
+    "center": "none",
+    "color": "text",
+    "rule": "none",
+    "padding": "2.6mm",
+    "gap": "9mm",
+    "logoHeight": "8mm",
+    "title": {
+      "size": "12pt",
+      "weight": 700,
+      "letterSpacing": "0.02em",
+      "font": "body",
+      "spaceUpTo": 0,
+      "color": "deep"
+    },
+    "bands": {
+      "top": [],
+      "bottom": [
+        {
+          "color": "deep",
+          "width": "0.6mm"
+        },
+        {
+          "gap": "0.5mm"
+        },
+        {
+          "color": "cobalt",
+          "width": "0.25mm"
+        }
+      ]
+    }
+  },
+  "footer": {
+    "_설명": "1.58 — 꼬리말을 새로 둔다: 위 가는 딥 블루 선 · 왼쪽 「회사명 · 문서명」 · 오른쪽 쪽번호. 글꼴은 본문(바탕)과 같다",
+    "left": "{company} · {title}",
+    "right": "{page} / {pages}",
+    "color": "text-2",
+    "rule": "deep",
+    "padding": "2.6mm",
+    "gap": "6mm",
+    "font": "body"
+  },
+  "meta": {
+    "labelWidth": "28mm",
+    "labelFill": "tint",
+    "labelColor": "deep",
+    "topRule": {
+      "width": "1pt",
+      "color": "deep"
+    },
+    "rowRule": "form-rule"
+  },
+  "table": {
+    "headFill": "tint",
+    "headColor": "deep",
+    "headRule": {
+      "top": "1pt",
+      "bottom": "1px",
+      "color": "deep"
+    },
+    "rowRule": "form-rule",
+    "cellPadding": {
+      "y": "2mm",
+      "x": "2.5mm"
+    }
+  },
+  "box": {
+    "radius": "0px"
+  },
+  "sign": {
+    "labels": [
+      "담당",
+      "팀장",
+      "본부장"
+    ],
+    "labelFill": "tint",
+    "labelColor": "deep",
+    "rule": "text-3",
+    "height": "18mm",
+    "gap": "0px"
+  },
+  "toc": {
+    "style": "plain",
+    "itemAfter": "4mm",
+    "_설명": "원본 목차 — 장 줄은 굵은 고딕(Ⅰ.), 항목은 들여 쓴 명조, 점선 · 쪽번호 없음"
+  },
+  "cover": {
+    "mode": "opt-in",
+    "_mode설명": "off — 표지 없음. opt-in — 문서가 data-doc-cover=\"yes\" 일 때만(규정 · 매뉴얼 · 계획서). always — 모든 문서",
+    "_설명": "1.58 — 가운데 정렬 표지: 오른쪽 위 로고 · 문서명 · 부제 · 두 줄 선(머리말과 같은 딥 블루 + CI 블루) · 아래 문서 정보 줄 · 회사명. 머리말 · 꼬리말 · 쪽번호 없음",
+    "logo": {
+      "height": "11mm"
+    },
+    "title": {
+      "size": "26pt",
+      "weight": 700,
+      "letterSpacing": "0em",
+      "font": "body",
+      "top": "40mm",
+      "color": "deep",
+      "spaceUpTo": 6
+    },
+    "subtitle": {
+      "size": "12pt",
+      "color": "text-2",
+      "gap": "4mm"
+    },
+    "rule": {
+      "width": "60%",
+      "gap": "10mm",
+      "thick": {
+        "color": "deep",
+        "width": "0.6mm"
+      },
+      "space": "0.5mm",
+      "thin": {
+        "color": "cobalt",
+        "width": "0.25mm"
+      }
+    },
+    "meta": {
+      "size": "10.5pt",
+      "color": "text-2",
+      "text": "{docNo} · {dept} · {date}",
+      "_text설명": "문서 정보 줄 — {docNo} 는 data-doc-no, {dept} 는 data-doc-dept, {date} 는 data-doc-date. 빈 칸은 빠진다"
+    },
+    "company": {
+      "size": "13pt",
+      "weight": 700,
+      "font": "body",
+      "color": "deep",
+      "gap": "5mm",
+      "bottom": "10mm",
+      "text": "{company}",
+      "_text설명": "표지 아래 회사명 — {company} 는 brand.json 의 회사명(꼬리말과 같은 이름)"
+    }
+  },
+  "_팔레트": "1.58 — B 딥 블루 모노: 면은 옅은 회청(tint) 하나, 글자 · 굵은 선은 딥 블루, 가는 괘선 form-rule, 장 번호 칸은 딥 블루 면 + 흰 숫자. 청록(form-chapter)은 쓰지 않는다"
+}
