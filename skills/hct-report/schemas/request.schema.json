@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hct-report-template/request.schema.json",
+  "title": "HCT 보고서 생성 요청 (apiVersion 1)",
+  "description": "hct.py generate --input 이 읽는 요청. 본문은 지금의 작성 방식(조립 목록 + 장마다 <section id> 본문 HTML)을 그대로 담는다 — 레이아웃 · 도식은 본문 HTML 에서 자유롭게 짠다.",
+  "type": "object",
+  "required": ["documentType"],
+  "properties": {
+    "apiVersion": {"type": "string", "description": "연동 규격 판. 주 번호가 다르면 종료 코드 2", "default": "1.0"},
+    "documentType": {"enum": ["presentation", "document", "dashboard", "external"],
+                     "description": "presentation 발표 덱 · document A4 문서 · dashboard 관리보드 · external FCC/KC 대외 제출"},
+    "kind": {"type": "string", "description": "document · dashboard · external 의 종류(capabilities 의 documentTypes.*.kinds)"},
+    "style": {"enum": ["h", "a"], "default": "h", "description": "presentation 만 — h 사선 패널(기본) · a 프레임"},
+    "title": {"type": "string"},
+    "name": {"type": "string", "description": "산출물 파일 이름(확장자 없이). 없으면 title"},
+    "brand": {"type": "string", "default": "hct", "description": "hct 또는 brand.json 경로"},
+    "brandPath": {"type": "string", "description": "brand.json 경로(다른 회사 브랜드)"},
+    "autoLayout": {"type": "boolean", "default": true, "description": "presentation 자동 밀도 · 배치 보정"},
+    "formats": {"type": "array", "items": {"enum": ["html", "pdf", "pptx", "docx"]},
+                "description": "없으면 그 문서 종류의 기본 형식. HTML 은 다른 형식의 원본이라 늘 함께 만든다"},
+    "source": {"description": "이미 있는 원본 — deck.yaml 이 든 폴더 · deck.yaml · A4/보드 HTML 경로(요청 파일 기준 상대 경로 허용)",
+               "oneOf": [{"type": "string"}, {"type": "object", "required": ["path"], "properties": {"path": {"type": "string"}}}]},
+    "content": {
+      "type": "object",
+      "description": "본문을 요청에 담을 때. presentation 은 deck + slides(+ evidence), 나머지는 html",
+      "properties": {
+        "deck": {"type": "object", "description": "deck.yaml 과 같은 키 — title · cover · front · chapters · closing · appendix …"},
+        "slides": {"type": "string", "description": "장마다 <section id> 본문만 있는 HTML"},
+        "evidence": {"type": "object", "description": "출처 근거(evidence.json 과 같다)"},
+        "html": {"type": "string", "description": "A4 문서 · 보드 HTML 전체(hct.py new 로 받은 견본을 채운 것)"}
+      }
+    }
+  },
+  "anyOf": [{"required": ["source"]}, {"required": ["content"]}]
+}

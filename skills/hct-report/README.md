@@ -30,7 +30,7 @@ blue-report/
 │  ├─ live-standard.html       기준 덱 15장 — 새 보고서의 출발점
 │  ├─ live-patterns.html       패턴첩 63장 + 응용 견본 — 디자인 언어 용례(내용은 가상)
 │  ├─ blue-pattern.css         패턴 장(.xf) 본문 CSS — 패턴첩 장을 쓰는 덱이 함께 부른다
-│  ├─ blue-style.css           시각 스타일 C(혼합) — 조립 목록 style: c 일 때 빌드가 덧입힌다 (A 는 기본)
+│  ├─ blue-style.css           시각 스타일 H(사선 패널 · 기본) — A 는 blue-live.css 그대로
 │  ├─ live-catalog.html        라이브 부품 카탈로그 52장 — 그대로 · 고쳐 · 참고해 쓴다
 │  ├─ archive/                 보관 양식 — 고정 지면 덱 12종(PPTX 원본) · A4 4종 · 보드 4종 · 브리핑 · FCC/KC
 │  ├─ LICENSE-Lucide.txt       아이콘 저작권 고지 (ISC · MIT)
@@ -40,6 +40,9 @@ blue-report/
 ├─ LAYOUTS.md                 짜임 카드 12종 — 내용 모양별 장 나누기 (생성 파일 — build_cards.py)
 ├─ COMPONENTS.md              부품 카드 24종 — 구조 · 속성 · 토큰 · 복사용 HTML (생성 파일 — build_cards.py)
 ├─ examples/                  본문만 쓴 견본 — standard · showcase · layouts(짜임 카드 원본) · components(부품 카드 대조, 생성)
+│                               · fit(자동 배치 회귀 견본) · integration(외부 호출 요청 JSON 견본)
+├─ manifest.json              외부 프로그램이 읽는 판 · 연동 규격 판 · 지원 기능 · 실행 환경 (생성 — hct.py manifest --write)
+├─ schemas/                   외부 호출 요청 · 결과 JSON 스키마(apiVersion 1)
 ├─ references/
 │  ├─ rules.md                 차트 계산법 · 레이아웃 체크리스트 · 문체 규칙 전문
 │  ├─ components.yaml          부품 카드의 판단하는 말(쓰는 곳 · 할 것 · 하지 말 것) — 마크업은 원본에서
@@ -52,7 +55,10 @@ blue-report/
 │  ├─ content.js               용도별 덱 11종의 내용
 │  └─ build.js                 실행 진입점
 └─ scripts/
-   ├─ build_deck.py            발표 덱 조립 — 본문만 쓴 장 + 조립 목록 → 틀 · 표지 · 목차 · 간지까지 붙인 덱 (--style a|c)
+   ├─ build_deck.py            발표 덱 조립 — 본문만 쓴 장 + 조립 목록 → 틀 · 표지 · 목차 · 간지까지 붙인 덱 (--style h|a)
+   │                            · 다 만든 뒤 자동 밀도 · 배치(data-fit)를 박는다(--no-fit 로 끔)
+   ├─ layout_fit.py            본문 균형 측정 · 자동 밀도 보정 — build_deck · check_live 31번이 같이 쓴다
+   ├─ hct_api.py               외부 프로그램용 실행 규격 — hct.py version · capabilities · generate · validate · export (JSON)
    ├─ build_cards.py           짜임 카드 · 부품 카드 생성 (--check 는 어긋남 검사)
    ├─ sync_web_template.py     웹 디자인 템플릿 DESIGN.md → assets/hct-web.css (--check 는 판 확인)
    ├─ donut.py                 도넛 SVG 생성 (각도 손계산 금지 · --live 는 라이브 덱용)

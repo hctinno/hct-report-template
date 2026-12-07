@@ -8,6 +8,9 @@
     python3 <스킬>/scripts/hct.py check decks-out/보고서.html       # 검사만
     python3 <스킬>/scripts/hct.py form                           # A4 문서 양식(forms/<id>.json) 보기 · --use 로 바꾸기
 
+외부 프로그램(METIS 등)은 JSON 규격을 쓴다 — `version` · `capabilities` · `generate --input 요청.json --output 폴더` ·
+`validate --input 파일` · `export --input html --format pdf` (scripts/hct_api.py · docs/METIS_INTEGRATION.md).
+
 목적은 다섯이다 — present(발표 보고) · document(문서 보고) · board(현황 관리) ·
 external(대외 제출) · web(웹 게시). 형식은 html · pdf · pptx · docx · xlsx.
 아직 만들 수 없는 조합을 요청받으면 지어내지 않고 종료 코드 2 와 대안을 낸다.
@@ -34,6 +37,36 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL = os.path.dirname(HERE)
 ASSETS = os.path.join(SKILL, "assets")
 PY = sys.executable
+
+# 배포 패키지 — 라이브러리를 vendor/python 에 넣어 오면 설치 없이 그것을 쓴다(하위 스크립트에도 넘긴다)
+VENDOR = os.path.join(SKILL, "vendor", "python")
+if os.path.isdir(VENDOR):
+    sys.path.insert(0, VENDOR)
+    os.environ["PYTHONPATH"] = VENDOR + os.pathsep + os.environ.get("PYTHONPATH", "")
+    # zip 을 풀면 실행 권한이 빠진다(Linux · macOS) — 동봉한 Playwright 구동기에 다시 단다. Windows 는 해당 없음
+    if os.name == "posix":
+        import stat
+        for _d, _ds, _fs in os.walk(os.path.join(VENDOR, "playwright", "driver")):
+            for _f in _fs:
+                _p = os.path.join(_d, _f)
+                if _f == "node" or _f.endswith(".sh"):
+                    try:
+                        _m = os.stat(_p).st_mode
+                        if not _m & stat.S_IXUSR:
+                            os.chmod(_p, _m | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+                    except OSError:
+                        pass
+# 패키지 폴더에 실행 부산물(__pycache__)을 남기지 않는다 — 무결성 대조 · 읽기 전용 설치를 위해
+if os.path.isfile(os.path.join(SKILL, "SHA256SUMS")):
+    sys.dont_write_bytecode = True
+    os.environ.setdefault("PYTHONDONTWRITEBYTECODE", "1")
+# Windows 콘솔(cp949)에서도 한글 기록 · JSON 이 깨지지 않게 — 하위 스크립트까지 UTF-8
+os.environ.setdefault("PYTHONIOENCODING", "utf-8")
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
 
 # brand.json — 설치본은 스킬 안(brand/hct), 저장소에서는 루트(brand/hct)
 BRAND_CANDIDATES = [os.path.join(SKILL, "brand", "hct", "brand.json"),
@@ -121,7 +154,7 @@ def brand_path(given=None):
 
 
 def run(cmd, quiet=False):
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if not quiet or r.returncode != 0:
         out = (r.stdout + r.stderr).strip()
         if out:
@@ -189,14 +222,8 @@ def cmd_new(a):
         src = os.path.join(SKILL, "examples", "standard")
         for fn in ("deck.yaml", "slides.html", "evidence.json"):
             shutil.copy(os.path.join(src, fn), dst)
-        # 시각 스타일은 C(혼합형 · 권장)로 시작한다 — 견본은 style 을 적지 않아 A 가 된다
-        y = os.path.join(dst, "deck.yaml")
-        txt = open(y, encoding="utf-8").read()
-        if not re.search(r"^style:", txt, re.M):
-            txt = re.sub(r"^(title:.*)$", r"\1\nstyle: c                            # 시각 스타일 — c 혼합형(권장) · a 프레임형",
-                         txt, count=1, flags=re.M)
-            open(y, "w", encoding="utf-8").write(txt)
-        made = "deck.yaml(style: c) · slides.html · evidence.json"
+        # 시각 스타일은 적지 않는다 — 적지 않으면 H(사선 패널형 · 기본). A 가 필요하면 deck.yaml 에 style: a
+        made = "deck.yaml(스타일 H 기본) · slides.html · evidence.json"
     else:
         kinds = {"document": DOC_KINDS, "board": BOARD_KINDS, "external": FCC_KINDS}[a.purpose]
         kind = a.kind or next(iter(kinds))
@@ -347,7 +374,8 @@ def check_file(path, purpose=None):
                    else "board" if (re.search(r'<body[^>]*class="bw"', html) or "hct-board" in html) else "present")
     checker = {"present": "check_live.py", "document": "check_doc.py", "external": "check_doc.py",
                "board": "check_board.py"}[purpose]
-    r = subprocess.run([PY, os.path.join(HERE, checker), path], capture_output=True, text=True)
+    r = subprocess.run([PY, os.path.join(HERE, checker), path], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
     lines = (r.stdout + r.stderr).splitlines()
     shown = [ln for ln in lines if re.match(r"\s*(실패|주의)\s", ln) or ln.startswith("결과")]
     print(f"\n검사 ({checker})")
@@ -366,7 +394,7 @@ def check_docx(path, html=None):
     cmd = [PY, os.path.join(HERE, "check_docx.py"), path]
     if html:
         cmd += ["--html", html]
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     lines = (r.stdout + r.stderr).splitlines()
     print("\n검사 (check_docx.py)")
     for ln in lines:
@@ -422,7 +450,15 @@ def main():
     s = sub.add_parser("check", help="검사만 — HTML 또는 .docx")
     s.add_argument("file")
     s.add_argument("--html", help=".docx 를 검사할 때 대조할 원본 HTML")
+    import hct_api                                 # 외부 프로그램용 규격(JSON) — version · capabilities · generate …
+    api = hct_api.add_parsers(sub)
     a = ap.parse_args()
+    if a.cmd in api:
+        try:
+            return api[a.cmd](a)
+        except Exception as e:                     # 규격: 표준 출력은 언제나 JSON 하나
+            return hct_api.emit(hct_api.result(False, errors=[hct_api.err("E_INTERNAL", a.cmd, f"{type(e).__name__}: {e}")]),
+                                hct_api.EXIT["internal"])
     return {"formats": cmd_formats, "new": cmd_new, "build": cmd_build, "check": cmd_check, "form": cmd_form}[a.cmd](a)
 
 

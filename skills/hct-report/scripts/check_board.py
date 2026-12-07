@@ -35,6 +35,7 @@ check_deck.py 를 그대로 쓸 수 없다. 저쪽은 1920x1080 고정 지면과
 """
 import argparse
 import os
+import pathlib
 import re
 import sys
 
@@ -209,7 +210,7 @@ def check_render(path, rep, shots=None, seen_style=()):
         return
     from playwright.sync_api import sync_playwright
 
-    url = "file://" + os.path.abspath(path)
+    url = pathlib.Path(path).resolve().as_uri()
     min_fs = MIN_FS_WEB if is_web(open(path, encoding="utf-8").read()) else MIN_FS
     overflow, small, marks, sticky, no_text, drawn = [], [], [], [], [], ""
     with sync_playwright() as pw:

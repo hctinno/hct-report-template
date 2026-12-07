@@ -14,6 +14,42 @@ claude plugin marketplace update hct-tools   # 최신판 받기
 
 ---
 
+## 1.60.0 — 2026-12-07
+
+**자동 밀도 · 배치 · 외부 프로그램(METIS) 연동 · C 스타일 제거.** 근거 `references/decisions/자동배치_2026-12.md`.
+
+자동 배치 — 크기 · 여백 · 넘침은 빌드가 잰다
+- `scripts/layout_fit.py`(새) — 덱을 실제로 그려 장마다 본문 점유율 · 위아래 빈자리 · 넘침을 잰다(보이는 것의 실제 경계 —
+  빈 컨테이너 · 워터마크 · 로고 · 숨긴 것 제외). 밀도 5단(tight · close · 보통 · open · airy) × 세로 배치(mid · fill · fill2)
+  후보를 바꿔 끼워 고르고 `<section data-fit>` 으로 정적으로 박는다. 같은 입력이면 같은 결과 · 상한 60초.
+- `build_deck.py` — 다 만든 뒤 자동 배치(기본 켬 · `--no-fit` · 조립 목록 `fit: false` · 장 `data-fit="off"`). 브라우저가 없으면 건너뛴다.
+  PDF · PowerPoint 는 이 HTML 을 그려 가므로 같은 배치.
+- `blue-live.css` 「자동 밀도 · 배치」 — 본문 쪽 변수만 바꾼다(제목 · 머리띠 · 꼬리띠 · 장 여백 그대로). fill 은 표 행 높이 · 목록 간격만 —
+  카드 · 수치 타일 · 도식은 늘리지 않는다(시안에서 상자만 길어져 비는 것을 확인).
+- `check_live.py` 31번 본문 균형(주의) — 점유 60% 미만 · 아래 빈자리 25% 초과. 구조 장 · 가운데 정렬 장 제외.
+- 회귀 견본 `examples/fit/`(짧은 지표 · 3행 표 · 12행 표 · 5단계 · 2사 비교 · 긴 목록 · 핵심 메시지).
+  12행 표 넘침 9px → 0 · 3행 표 점유 27% → 71% · 긴 목록 22% → 53%.
+- `DESIGN.md` 「4-1 자동 배치」 · 「4」 대응표에 문제 · 원인 · 대응 · 핵심 메시지 한 줄 · `references/rules.md` 기준.
+
+A4 쪽 흐름
+- `check_doc.py` 10번(주의) — 마지막 쪽 소량(20% 미만) · 앞 쪽에서 이어진 표의 머리행 누락. 쪽 끝 제목 검사는 그대로.
+
+외부 프로그램 연동 — `docs/METIS_INTEGRATION.md`(새)
+- `hct.py version · capabilities · generate · validate · export · manifest · verify-package`(`scripts/hct_api.py` 새) — 표준 출력에 JSON 하나,
+  종료 코드 0 · 1 검사 실패 · 2 지원 안 함 · 3 요청 오류 · 4 실행 환경 · 5 내부 오류. 실패는 장 번호 · 대상 · 재시도 가능 여부와 함께.
+- `schemas/request.schema.json` · `schemas/result.schema.json`(새) · `manifest.json`(새, 생성 — 판 · apiVersion 1.0 · 지원 기능 · 실행 환경 · 깨지는 변경).
+  요청 본문은 지금의 작성 방식(조립 목록 + 장 HTML)을 그대로 담는다 — 레이아웃 자유도를 좁히지 않는다.
+- `scripts/build_package.py`(새) — 독립 배포 패키지(zip · 파일마다 SHA256SUMS · zip sha256 · 비밀값 · 링크 · 경로 이탈 차단 ·
+  `--vendor-node` · `--vendor-python <플랫폼>` 라이브러리 동봉). 실측 zip — 엔진만 2.7MB · Windows 동봉판 58MB.
+- 실행 어댑터 — `HCT_OFFLINE`(설치 · 다운로드 없음) · `HCT_BROWSER` · `HCT_NODE`(Electron 실행 파일 가능), `vendor/python` 자동 인식,
+  UTF-8 입출력, 파일 URL 표준 인코딩(한글 · 공백 경로), 패키지 안 `__pycache__` 안 만듦, zip 에서 빠진 구동기 실행 권한 복구.
+- 시험 — `verify_repo.py` 「독립 배포 패키지」(한글 · 공백 경로 · 오프라인 · 발표 HTML · PDF · PPTX · 거절 · 변조 감지 · 결과 스키마),
+  CI `package-windows`(Windows · 동봉판 · 빈 Python · A4 Word 포함). 호출 견본 `examples/integration/`.
+
+C 혼합형 제거
+- 시각 스타일은 H(기본) · A 둘. `style: c` 는 빌드가 오류로 안내(지우면 h) · 외부 요청은 종료 코드 2.
+- `hct.py new present` 가 `style: c` 를 넣던 것 제거(기본 H). 에이전트용 진입부가 C 를 권장 · 기본으로 적던 것 바로잡음.
+
 ## 1.59.0 — 2026-12-02
 
 **스타일 H 마무리 장 · 보고 순서(목차) 장 새 디자인.**

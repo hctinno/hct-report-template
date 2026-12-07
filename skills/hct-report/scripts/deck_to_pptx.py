@@ -20,6 +20,7 @@ PPTX 는 거기서 뽑는다 — 두 판을 따로 고치지 않는다.
 import argparse
 import json
 import os
+import pathlib
 import subprocess
 import sys
 import tempfile
@@ -27,7 +28,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-from ensure_deps import need_browser, need_node_modules  # noqa: E402
+from ensure_deps import need_browser, need_node_modules, node_bin  # noqa: E402
 
 VIEW = {"width": 1920, "height": 1080}
 SCALE = 2  # 그림 해상도 — 3840x2160 기준. 인쇄 · 확대에도 깨지지 않게
@@ -147,7 +148,7 @@ def extract(html, work):
     with sync_playwright() as pw:
         br = pw.chromium.launch(executable_path=chrome)
         pg = br.new_page(viewport=VIEW, device_scale_factor=SCALE, reduced_motion="reduce")
-        pg.goto("file://" + os.path.abspath(html))
+        pg.goto(pathlib.Path(html).resolve().as_uri())
         pg.wait_for_timeout(1200)
         if not pg.evaluate("() => !!(window.blDeck && blDeck.slides && blDeck.slides.length)"):
             sys.exit("라이브 덱 엔진(blDeck)이 없다 — build_deck.py 나 apply_brand.py 로 만든 라이브 덱을 준다")
@@ -193,7 +194,7 @@ def main():
         kinds[s["kind"]] = kinds.get(s["kind"], 0) + 1
     print(f"추출: {len(manifest['slides'])}장 — " + " · ".join(f"{k} {v}" for k, v in kinds.items()))
 
-    r = subprocess.run(["node", os.path.join(SKILL, "pptx", "from_deck.js"), mpath,
+    r = subprocess.run([node_bin(), os.path.join(SKILL, "pptx", "from_deck.js"), mpath,
                         "--brand", a.brand, "--out", os.path.abspath(a.out)])
     if r.returncode != 0:
         sys.exit("PPTX 조립 실패")

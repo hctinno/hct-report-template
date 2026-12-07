@@ -286,11 +286,11 @@ def check_build(log, out_dir):
     if not plans:
         log.fail("조립 견본", "examples/*/deck.yaml 이 없다")
         return
-    # 기본 스타일은 H 다. 시각 스타일 A · C 는 기준 견본(standard)으로 한 번씩 더 조립한다 — 같은 본문 · 다른 스타일
+    # 기본 스타일은 H 다. 시각 스타일 A 는 기준 견본(standard)으로 한 번 더 조립한다 — 같은 본문 · 다른 스타일
     runs = [(p, None) for p in plans]
     std = os.path.join(ex_root, "standard", "deck.yaml")
     if os.path.exists(std):
-        runs += [(std, "a"), (std, "c")]
+        runs += [(std, "a")]
     for plan, style in runs:
         name = os.path.basename(os.path.dirname(plan)) + (f" · 스타일 {style.upper()}" if style else "")
         label = f"조립 견본 {name}"
@@ -511,8 +511,9 @@ def check_forms(log, out_dir):
     # HTML 쪽 — 시험 양식의 가운데 표제 · 꼬리말 틀이 화면에 나오는가
     try:
         from playwright.sync_api import sync_playwright
+        from ensure_deps import need_browser      # 다른 렌더 검사와 같은 브라우저 — 기본 경로에 없을 때도 찾는다
         with sync_playwright() as pw:
-            b = pw.chromium.launch()
+            b = pw.chromium.launch(executable_path=need_browser())
             pg = b.new_page()
             pg.goto("file://" + src)
             align = pg.evaluate("getComputedStyle(document.querySelector('.bd-title')).textAlign")
@@ -1486,7 +1487,91 @@ def check_generated(log):
         (log.ok if r.returncode == 0 else log.fail)(label, msg)
 
 
+def check_manifest(log):
+    """manifest.json(외부 프로그램이 읽는 판 · 규격 · 지원 기능)이 원본(hct_api.manifest)과 같은가."""
+    r = run([sys.executable, os.path.join(SCRIPTS, "hct.py"), "manifest", "--check"])
+    msg = (r.stderr.strip().splitlines() or r.stdout.strip().splitlines() or [""])[-1]
+    print(f"  {msg}")
+    (log.ok if r.returncode == 0 else log.fail)("연동 매니페스트", msg)
+
+
 # ------------------------------------------------------------------ 배포
+
+def check_package(log, out_dir):
+    """독립 배포 패키지 — 외부 프로그램(METIS)이 받는 그대로 시험한다.
+    한글 · 공백이 든 경로에 풀고, HCT_OFFLINE=1 로 저장소 없이 돌린다. 결과 JSON 은 스키마로 대조한다.
+    (라이브러리 동봉판 · Windows 는 .github/workflows/verify.yml 의 package-windows 가 본다)"""
+    label = "독립 배포 패키지"
+    import json as _json
+    import zipfile
+    out = os.path.join(out_dir, "패키지 시험")
+    r = run([sys.executable, os.path.join(ROOT, "scripts", "build_package.py"), "--out", out])
+    if r.returncode != 0:
+        log.fail(label, "묶기 실패 — " + ((r.stdout + r.stderr).strip().splitlines() or [""])[-1])
+        return
+    z = [f for f in os.listdir(out) if f.endswith(".zip")]
+    root = os.path.join(out, "풀어 본 곳 (공백)")
+    with zipfile.ZipFile(os.path.join(out, z[0])) as zf:
+        bad = [n for n in zf.namelist() if n.startswith("/") or ".." in n.split("/")]
+        if bad:
+            log.fail(label, f"zip 안 경로 이탈 {bad[:2]}")
+            return
+        zf.extractall(root)
+    pkg = os.path.join(root, os.listdir(root)[0])
+    env = dict(os.environ, HCT_OFFLINE="1")
+    nm = os.path.join(SKILL, "pptx", "node_modules")          # 동봉 안 한 판 — PPTX 는 저장소 것을 이어 준다(코드는 패키지 것)
+    if os.path.isdir(nm) and not os.path.exists(os.path.join(pkg, "pptx", "node_modules")):
+        os.symlink(nm, os.path.join(pkg, "pptx", "node_modules"))
+    hct = os.path.join(pkg, "scripts", "hct.py")
+
+    def call(args, want):
+        p = subprocess.run([sys.executable, hct] + args, capture_output=True, text=True, env=env, cwd=pkg)
+        try:
+            j = _json.loads(p.stdout)
+        except Exception:
+            j = None
+        if p.returncode != want or j is None:
+            tail = (p.stderr.strip().splitlines() or [""])[-1][:200]
+            raise AssertionError(f"{args[0]} 종료 코드 {p.returncode}(기대 {want}) · JSON {'있음' if j else '없음'} — {tail}")
+        return j
+    try:
+        try:
+            import jsonschema
+            schema = _json.load(open(os.path.join(pkg, "schemas", "result.schema.json"), encoding="utf-8"))
+            val = lambda j: jsonschema.validate(j, schema)            # noqa: E731
+        except ImportError:
+            val = lambda j: None                                       # noqa: E731
+        ver = call(["version"], 0)
+        cap = call(["capabilities"], 0)
+        if cap["supportedStyles"] != ["h", "a"] or cap["version"] != ver["version"]:
+            raise AssertionError(f"capabilities 이상 — {cap['supportedStyles']} · {cap['version']}")
+        integ = call(["verify-package", "."], 0)
+        res_dir = os.path.join(root, "결과 폴더")
+        req = _json.load(open(os.path.join(pkg, "examples", "integration", "request-presentation.json"), encoding="utf-8"))
+        req["formats"] = ["html", "pdf", "pptx"]
+        rq = os.path.join(root, "요청.json")
+        _json.dump(req, open(rq, "w", encoding="utf-8"), ensure_ascii=False)
+        g = call(["generate", "--input", rq, "--output", res_dir], 0)
+        val(g)
+        if not g["success"] or len(g["files"]) != 3 or not g["layout"]["optimized"]:
+            raise AssertionError(f"발표 생성 — 산출물 {g['files']} · 자동 배치 {g['layout'].get('optimized')}")
+        v = call(["validate", "--input", os.path.join(res_dir, [f for f in g["files"] if f.endswith(".html")][0])], 0)
+        val(v)
+        u = call(["generate", "--input", os.path.join(pkg, "examples", "integration", "request-unsupported.json"),
+                  "--output", res_dir], 2)
+        val(u)
+        if u["errors"][0]["code"] != "E_UNSUPPORTED":
+            raise AssertionError("없앤 스타일 c 를 E_UNSUPPORTED 로 거절하지 않았다")
+        open(os.path.join(pkg, "assets", "blue-live.css"), "a", encoding="utf-8").write("/* 변조 */")
+        t = call(["verify-package", "."], 1)
+        if t["ok"] or "assets/blue-live.css" not in t["changed"]:
+            raise AssertionError("변조를 잡지 못했다")
+    except AssertionError as e:
+        log.fail(label, str(e))
+        return
+    log.ok(label, f"v{ver['version']} · 파일 {integ['files']}개 무결성 · 한글 · 공백 경로 · 오프라인 · "
+                  f"발표 HTML · PDF · PPTX(자동 배치 {g['layout']['adjustedPages']}장) · 검사 · 거절(2) · 변조 감지 · 결과 스키마")
+
 
 def check_agent_skill(log, out_dir):
     """에이전트 스킬 hct-report(Codex · Goose 등)가 묶이고, 묶음 안에서 홀로 문서 보고 한 건을 만들어 검사까지 통과하는가.
@@ -1728,10 +1813,12 @@ def main():
             print("\n── 배포 매니페스트 ──")
             check_plugin(log)
             check_agent_skill(log, tmp)
+            check_package(log, tmp)
         if "sync" in only:
             print("\n── HTML · PPTX 내용 동기화 ──")
             check_sync(log)
             check_generated(log)
+            check_manifest(log)
         if "version" in only:
             print("\n── 버전 올림 ──")
             check_version(log)

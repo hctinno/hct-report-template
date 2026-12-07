@@ -491,7 +491,7 @@
 | 쓰는 곳 | 단계마다 무엇이 들고 나는지 — 처리 흐름 |
 | 구조(클래스) | `.bl-pipe` → `.bl-fill` → `.bl-grow` → `.bl-pipe-s` → `.bl-num` → `.bl-pipe-b` → `.bl-tmap` → `.bl-dl` → `.bl-cap` → `.bl-pipe-f` → `.bl-checks` → `.bl-orbit` → `.bl-prog` → `.bl-mock-row` … |
 | 속성 | `data-c` |
-| 토큰 | `--bl-ease-out` `--bl-font-mono` `--bl-fs-body` `--bl-fs-cap` `--bl-fs-lbl` `--bl-fs-sm` `--bl-fs-xs` `--bl-line` `--bl-sp-1` `--br-alert-bg` `--br-alert-text` `--br-amber` `--br-card` `--br-cover` `--br-font-kr` `--br-font-num` `--br-hairline` `--br-mark` `--br-navy` `--br-ok-bg` `--br-ok-text` `--br-on-dark-2` `--br-text-2` `--br-text-3` `--br-tint` `--br-track` |
+| 토큰 | `--bl-ease-out` `--bl-fit-h` `--bl-font-mono` `--bl-fs-body` `--bl-fs-cap` `--bl-fs-lbl` `--bl-fs-sm` `--bl-fs-xs` `--bl-line` `--bl-sp-1` `--br-alert-bg` `--br-alert-text` `--br-amber` `--br-card` `--br-cover` `--br-font-kr` `--br-font-num` `--br-hairline` `--br-mark` `--br-navy` `--br-ok-bg` `--br-ok-text` `--br-on-dark-2` `--br-text-2` `--br-text-3` `--br-tint` `--br-track` |
 | 할 것 | 단계마다 작은 그림 하나 · 되먹임은 호 하나 |
 | 하지 말 것 | 단계 7개 이상 |
 | 원본 | `catalog#pipe` — 대조 덱 `examples/components` 장 `c-bl-pipe` |
@@ -528,7 +528,7 @@
 | 쓰는 곳 | 병렬 항목 3~5개를 카드로 — 과제 · 사례 |
 | 구조(클래스) | `.bl-tc` → `.bl-tc-h` → `.bl-num` → `.bl-num--solid` → `.bl-lbl` → `.bl-itile` → `.bl-i` → `.bl-i--inbox` → `.bl-ul` → `.bl-tc-out` |
 | 속성 | `data-c` `data-f` |
-| 토큰 | `--bl-font-mono` `--bl-fs-body` `--bl-fs-h3` `--bl-fs-lbl` `--bl-i` `--bl-line` `--bl-shadow` `--bl-sp-1` `--bl-sp-2` `--bl-sp-3` `--br-amber` `--br-card` `--br-cover` `--br-dark-line` `--br-font-kr` `--br-navy` `--br-ok-text` `--br-on-dark-2` `--br-page` `--br-text-2` `--br-text-3` `--br-tint` `--br-track` `--br-warn-text` |
+| 토큰 | `--bl-fit-h` `--bl-font-mono` `--bl-fs-body` `--bl-fs-h3` `--bl-fs-lbl` `--bl-i` `--bl-line` `--bl-shadow` `--bl-sp-1` `--bl-sp-2` `--bl-sp-3` `--br-amber` `--br-card` `--br-cover` `--br-dark-line` `--br-font-kr` `--br-navy` `--br-ok-text` `--br-on-dark-2` `--br-page` `--br-text-2` `--br-text-3` `--br-tint` `--br-track` `--br-warn-text` |
 | 할 것 | 색띠는 계열 구분(data-c)에만 · 카드 높이 같게 |
 | 하지 말 것 | 상태를 색띠로 표시(→ 상태 알약) |
 | 원본 | `catalog#tcard` — 대조 덱 `examples/components` 장 `c-bl-tc` |
@@ -553,7 +553,7 @@
 | 쓰는 곳 | 열마다 묶음이 다른 목록 — 영역별 준비 상태 |
 | 구조(클래스) | `.bl-hc` → `.bl-itile` → `.bl-itile--round` → `.bl-i` → `.bl-i--headset` → `.bl-hc-b` → `.bl-row` → `.bl-lbl` → `.bl-meter` → `.bl-ul` → `.bl-cap` → `.bl-pgref` |
 | 속성 | `data-c` `data-n` `data-peek` `data-v` |
-| 토큰 | `--bl-font-mono` `--bl-fs-body` `--bl-fs-cap` `--bl-fs-h3` `--bl-fs-lbl` `--bl-i` `--bl-line` `--bl-shadow` `--bl-sp-1` `--bl-sp-2` `--br-accent-on-dark` `--br-amber` `--br-card` `--br-cover` `--br-font-kr` `--br-mark` `--br-navy` `--br-on-dark-2` `--br-page` `--br-text-3` `--br-track` `--br-warn-text` |
+| 토큰 | `--bl-fit-h` `--bl-font-mono` `--bl-fs-body` `--bl-fs-cap` `--bl-fs-h3` `--bl-fs-lbl` `--bl-i` `--bl-line` `--bl-shadow` `--bl-sp-1` `--bl-sp-2` `--br-accent-on-dark` `--br-amber` `--br-card` `--br-cover` `--br-font-kr` `--br-mark` `--br-navy` `--br-on-dark-2` `--br-page` `--br-text-3` `--br-track` `--br-warn-text` |
 | 할 것 | 열 머리에 묶음 이름 · 개수 |
 | 하지 말 것 | 열마다 다른 형식 |
 | 원본 | `catalog#hcard` — 대조 덱 `examples/components` 장 `c-bl-hc` |

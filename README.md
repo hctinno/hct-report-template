@@ -426,6 +426,8 @@ HCT 브랜드 파랑은 2016 CI 로고의 `#0054a4` 다(1.57.0 에서 `#2f4a9c` 
   scripts/check_deck.py                  슬라이드 17항목 자동 점검
   scripts/check_doc.py                   A4 문서 9항목 자동 점검
   scripts/check_board.py                 웹 보드 자동 점검 (관리보드는 웹 템플릿 기준 14항목)
+  scripts/build_package.py               (저장소) 독립 배포 패키지 — 외부 프로그램(METIS)용 · SHA256SUMS · 라이브러리 동봉 선택
+  docs/METIS_INTEGRATION.md              (저장소) 외부 프로그램 연동 인계 문서 — 실행 규격 · 스키마 · 실행 환경 · 무결성 · 업데이트
   scripts/build_cards.py                 짜임 카드(LAYOUTS.md) · 부품 카드(COMPONENTS.md) 생성
   scripts/sync_web_template.py           웹 디자인 템플릿 → assets/hct-web.css
   scripts/apply_brand.py                 브랜드 일괄 적용

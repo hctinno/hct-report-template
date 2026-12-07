@@ -1,0 +1,10 @@
+# 자동 배치 회귀 견본 — 분량이 서로 다른 장을 모아 build_deck.py 의 자동 밀도 · 배치 보정(layout_fit.py)을 시험한다.
+# 본문은 일부러 보정 없이 썼다(.bl-mid · .bl-fill 없음) — 보정이 빈자리 · 넘침을 고치는지 보는 덱이다. 내용은 가상.
+title: 2027 사업계획 견본
+body: slides.html
+agenda: false
+dividers: false
+cover: {date: 2027-01, org: 사업기획팀, title: 2027 <em>사업계획</em>, message: 분량이 다른 장을 <b>자동 배치로 맞춤</b>,
+        notes: 자동 배치 회귀 견본의 표지다.}
+chapters:
+  - {name: 계획, slides: [kpi3, tbl3, tbl12, steps5, vs2, text, msg]}

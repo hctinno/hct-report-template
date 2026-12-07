@@ -140,7 +140,8 @@ def title_of(inner):
     return plain(m.group(1)) if m else ""
 
 
-STYLES = ("h", "a", "c")
+STYLES = ("h", "a")
+RETIRED = {"c": "C 혼합형은 v1.60.0 에서 뺐다", "b": "B 에디토리얼형은 쓰지 않기로 했다"}
 STYLE = "h"     # main() 이 조립 목록 style · --style 로 정한다. 없으면 h(기본)
 
 
@@ -156,7 +157,7 @@ def panel_side(classes):
 
 
 def band_inverts():
-    """머리띠가 지면과 반대 색인가 — A 는 그렇고(짙은 띠), C · H 는 띠가 지면색이다."""
+    """머리띠가 지면과 반대 색인가 — A 는 그렇고(짙은 띠), H 는 띠가 지면색이다."""
     return STYLE == "a"
 
 
@@ -165,7 +166,7 @@ def wrap(classes, attrs, code, name, inner, apx=False):
 
     A 는 밝은 장의 띠가 짙어 머리띠 마크 data-on="dark" · 워터마크 "light",
     어두운 장은 그 반대다(마크가 앉는 곳은 지면이 아니라 띠다).
-    C 는 띠가 지면색이라 마크도 지면과 같은 쪽이다."""
+    H 는 띠가 지면색이라 마크도 지면과 같은 쪽이다."""
     dark = "bl-sl--dark" in classes
     # H — 마크와 워터마크는 오른쪽 위 · 아래에 앉는다. 오른쪽 패널 장(표지)은 둘 다 짙은 패널 위다
     on_dark = dark or panel_side(classes) == "r"
@@ -213,7 +214,7 @@ def agenda_slide(chapters, apx_names, plan):
                    for k, ch in enumerate(chapters, 1))
     if apx_names:
         rows += f'\n        <li class="is-apx"><b>+</b><h3>부록</h3><span>{" · ".join(apx_names)}</span></li>'
-    # H — 왼쪽 좁은 사선 패널에 「보고 순서」와 장 이름 줄, 오른쪽에 큰 번호 목록(간지와 같은 언어). A · C 는 한 줄 제목
+    # H — 왼쪽 좁은 사선 패널에 「보고 순서」와 장 이름 줄, 오른쪽에 큰 번호 목록(간지와 같은 언어). A 는 한 줄 제목
     title = f'보고 순서<em>{names}</em>' if STYLE == "h" else f'보고 순서 — <em>{names}</em>'
     inner = (f'\n    <div class="bl-bd">\n      <h2 class="bl-title">{title}</h2>'
              f'\n      <ol class="bl-agenda">{rows}\n      </ol>\n    </div>\n')
@@ -248,7 +249,7 @@ def chapter_slide(k, ch, chapters, rows):
       <ol class="bl-chapter-nav" aria-label="장 진행">{nav}</ol>
     </div>
 '''
-    cls = ["bl-sl--chapter"] + {"a": [], "c": ["bl-sl--dark"], "h": ["bl-sl--panel-l"]}[STYLE]
+    cls = ["bl-sl--chapter"] + {"a": [], "h": ["bl-sl--panel-l"]}[STYLE]
     return wrap(cls, {"data-notes": ch.get(
         "notes", "장 간지는 제목과 오른쪽 목록만 읽고 넘어간다. 아래 칸이 지금 몇째 장인지 알려 준다.")},
         f"CH {k:02d}", ch["name"], inner)
@@ -264,7 +265,7 @@ def closing_slide(c, code):
       {f'<p class="bl-fin-sig">{c["sign"]}</p>' if c.get("sign") else ""}
     </div>
 '''
-    cls = {"a": [], "c": ["bl-sl--dark"], "h": ["bl-sl--closing"]}[STYLE]   # H 마무리는 밝은 지면 가운데 메시지 · 두 줄 선(패널 없음)
+    cls = {"a": [], "h": ["bl-sl--closing"]}[STYLE]   # H 마무리는 밝은 지면 가운데 메시지 · 두 줄 선(패널 없음)
     return wrap(cls, {"data-notes": c.get("notes", "마지막 한 문장만 남기고 끝낸다. 질문을 받는다.")},
                 code, "마무리", inner)
 
@@ -486,17 +487,33 @@ HUD = '''
 
 
 def load_plan(path):
-    try:
-        import yaml
-    except ImportError:
-        import subprocess
-        subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "pyyaml"])
-        import yaml
+    from ensure_deps import need_python             # 오프라인(HCT_OFFLINE)이면 설치하지 않고 알린다
+    need_python("yaml", "pyyaml", "조립 목록 읽기(PyYAML)")
+    import yaml                                      # JSON 도 YAML 이라 deck.json 도 그대로 읽힌다
     with open(path, encoding="utf-8") as f:
         plan = yaml.safe_load(f) or {}
     if not isinstance(plan, dict):
         die("조립 목록은 YAML 사전이어야 한다")
     return plan
+
+
+def auto_fit(out, plan, a):
+    """자동 밀도 · 배치 — 다 만든 덱을 그려 보고 장마다 data-fit 을 고른다(scripts/layout_fit.py).
+    결과는 파일에 정적으로 박힌다 — PDF · PowerPoint 는 이 HTML 을 그려 가므로 같은 배치를 갖는다.
+    끄기: --no-fit 또는 조립 목록 fit: false. 브라우저가 없으면 건너뛰고 알린다(빌드는 실패하지 않는다)."""
+    if a.no_fit or plan.get("fit") is False:
+        return
+    try:
+        import layout_fit as LF
+        from ensure_deps import find_browser
+        if not find_browser():
+            print("자동 배치 생략 — 브라우저 없음(scripts/ensure_deps.py --all 로 갖춘다)", file=sys.stderr)
+            return
+        print("자동 배치 —")
+        n, notes = LF.fit(out)
+        print(f"자동 배치 — {n}장 보정" + (f" · 주의 {len(notes)}건" if notes else ""))
+    except Exception as e:                       # 보정이 실패해도 덱은 그대로 쓸 수 있다
+        print(f"자동 배치 생략 — {type(e).__name__}: {str(e).splitlines()[0] if str(e) else ''}", file=sys.stderr)
 
 
 def main():
@@ -505,7 +522,9 @@ def main():
     ap.add_argument("-o", "--out", required=True, help="출력 HTML")
     ap.add_argument("--brand", help="brand.json — 주면 로고 · 워터마크까지 입힌다")
     ap.add_argument("--single-file", action="store_true", help="CSS · 폰트 · 뷰어를 한 파일에")
-    ap.add_argument("--style", choices=STYLES, help="시각 스타일 — 조립 목록의 style 보다 앞선다 (h 사선 패널 · 기본 / a 프레임 / c 혼합)")
+    ap.add_argument("--style", help="시각 스타일 — 조립 목록의 style 보다 앞선다 (h 사선 패널 · 기본 / a 프레임)")
+    ap.add_argument("--no-fit", action="store_true",
+                    help="자동 밀도 · 배치 보정을 끈다(기본은 켬 — 브라우저로 그려 보고 장마다 data-fit 을 박는다)")
     ap.add_argument("--pptx", help="같은 내용을 PowerPoint 로도 — 출력 .pptx 경로(--brand 필요). deck_to_pptx.py 를 부른다")
     a = ap.parse_args()
     if a.pptx and not a.brand:
@@ -514,6 +533,9 @@ def main():
     plan = load_plan(a.plan)
     global STYLE
     STYLE = (a.style or str(plan.get("style", "h"))).lower()
+    if STYLE in RETIRED:
+        die(f"style: {STYLE} — {RETIRED[STYLE]}. deck.yaml 의 style 을 h(사선 패널 · 기본) 또는 a(프레임)로 바꾼다 "
+            f"(지우면 h). 본문 HTML 은 그대로 쓴다")
     if STYLE not in STYLES:
         die(f"style 은 {' · '.join(STYLES)} 중 하나다 — 받은 값: {STYLE}")
     deck = Deck(plan, os.path.dirname(os.path.abspath(a.plan)))
@@ -531,6 +553,7 @@ def main():
         html = re.sub(r'((?:href|src)=")((?:blue-[\w-]+\.css)|live-viewer\.js)"', rf'\1{rel}/\2"', html)
         open(out, "w", encoding="utf-8").write(html)
         print(f"생성(브랜드 없음): {out}")
+        auto_fit(out, plan, a)
         return
     import apply_brand as AB
     brand = AB.load_brand(a.brand)
@@ -549,6 +572,7 @@ def main():
     print(f"생성: {out}  ({n_sl}장 · 브랜드 {n}건)")
     if left:
         print(f"주의: 남은 자리표시자 {len(left)}건", file=sys.stderr)
+    auto_fit(out, plan, a)
     if a.pptx:
         # 내용은 HTML 한 곳에만 둔다. PowerPoint 판은 방금 만든 HTML 에서 뽑는다
         import subprocess

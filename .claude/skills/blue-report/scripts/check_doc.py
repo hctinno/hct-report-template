@@ -4,7 +4,7 @@
     python3 check_doc.py 회의록.html
     python3 check_doc.py 회의록.html --shots out/
 
-검사 항목 (9)
+검사 항목 (10)
   정적 — HTML 원문만 본다. Playwright 없이도 돈다.
     1. 문체 — 존댓말·평서형 종결 없이 명사형인가 (check_deck.py 규칙 재사용)
     2. 색 — 토큰 밖 raw hex 를 문서에 직접 쓰지 않았는가
@@ -18,11 +18,14 @@
        자손까지 포함한 실제 차지 범위로 형제 간 겹침을 본다.
     8. 10.5pt(14px) 미만 본문이 없는가 — 표 보조·각주(.bd-fs-small)는 예외
     9. 본문 글자가 지면 대비 4.5:1 이상인가 (인쇄물 기준)
+   10. 쪽 흐름(주의) — 마지막 쪽에 본문이 20% 미만만 남는가 · 앞 쪽 끝 표가 다음 쪽으로 이어지는데 머리행이 없는가
+       (쪽 끝 제목은 렌더 검사 안에서 실패로 본다. 발표 덱의 점유율 기준은 A4 에 쓰지 않는다)
 
 종료 코드는 실패가 하나라도 있으면 1, 아니면 0 이다. 주의는 0 을 유지한다.
 """
 import argparse
 import os
+import pathlib
 import re
 import sys
 
@@ -114,7 +117,7 @@ def check_render(path, rep, shots=None):
     with sync_playwright() as p:
         br = p.chromium.launch(executable_path=chrome)
         pg = br.new_page(viewport={"width": 1000, "height": 1300})
-        pg.goto("file://" + os.path.abspath(path))
+        pg.goto(pathlib.Path(path).resolve().as_uri())
         pg.wait_for_timeout(1800)
         need = sentinels(open(path, encoding="utf-8").read())
         check_style_applied(pg.evaluate(STYLE_PROBE, [t for _, t in need]),
@@ -165,7 +168,20 @@ def check_render(path, rep, shots=None):
               else if (/\bbd-p\b/.test(last.className || '') && isH(last.previousElementSibling))
                 stranded = last.previousElementSibling.textContent.trim().slice(0, 24) + ' (+ 도입 문단)';
             }
-            return { i, w: pgel.scrollWidth, h: pgel.clientHeight, stranded,
+            // 쪽 흐름 — 본문이 쪽을 얼마나 채웠나(마지막 쪽 소량), 쪽 첫머리 · 끝머리가 표인가(머리행 반복)
+            let fill = null, firstTbl = null, lastTbl = false;
+            if (body && body.children.length) {
+              const B = body.getBoundingClientRect();
+              let bottom = B.top;
+              [...body.children].forEach(c => { const r = c.getBoundingClientRect(); if (r.height) bottom = Math.max(bottom, r.bottom); });
+              fill = B.height ? +((bottom - B.top) / B.height).toFixed(3) : null;
+              const tblOf = n => n && (n.tagName === 'TABLE' ? n : (n.querySelector && n.children.length === 1 ? n.querySelector(':scope > table') : null));
+              const ft = tblOf(body.firstElementChild);
+              if (ft) firstTbl = { head: !!ft.querySelector('thead'), txt: (ft.textContent || '').trim().slice(0, 20) };
+              lastTbl = !!tblOf(body.lastElementChild);
+            }
+            return { i, w: pgel.scrollWidth, h: pgel.clientHeight, stranded, fill, firstTbl, lastTbl,
+                     cover: pgel.classList.contains('bd-cover'),
                      land: pgel.classList.contains('bd-page--land'),
                      bg: cs.backgroundColor,
                      fg: body ? getComputedStyle(body).color : cs.color,
@@ -191,6 +207,23 @@ def check_render(path, rep, shots=None):
                 cr = contrast(fg, bg)
                 if cr < MIN_TEXT_CONTRAST:
                     contrast_bad.append(f"{here}: {fg} vs {bg} = {cr:.2f}:1")
+
+        # 쪽 흐름 — 주의만(발표 덱의 점유율 규칙을 A4 에 그대로 쓰지 않는다). 마지막 쪽 소량 · 넘어간 표의 머리행
+        flow = []
+        body_pages = [s for s in data if not s.get("cover")]
+        if len(body_pages) > 1 and body_pages[-1].get("fill") is not None and body_pages[-1]["fill"] < 0.2:
+            flow.append(f"{body_pages[-1]['i']+1}쪽(마지막) — 본문이 쪽의 {body_pages[-1]['fill']:.0%} 만 찬다 · "
+                        "앞 쪽과 합치거나 앞 쪽 표 · 문단을 나눠 고르게")
+        for prev, cur in zip(data, data[1:]):
+            ft = cur.get("firstTbl")
+            if prev.get("lastTbl") and ft and not ft["head"]:
+                flow.append(f"{cur['i']+1}쪽 첫머리 표 「{ft['txt']}…」 — 앞 쪽에서 이어진 표인데 머리행(thead)이 없다")
+        if flow:
+            rep.w(f"쪽 흐름 {len(flow)}건 — 마지막 쪽 소량 · 넘어간 표 머리행")
+            for x in flow[:6]:
+                print(f"        {x}")
+        else:
+            rep.o("쪽 흐름 — 마지막 쪽이 비지 않고, 쪽을 넘긴 표는 머리행을 다시 단다")
 
         for bad, ok_msg, fail_msg, hint in (
             (size_bad, ("지면 크기 — %d쪽 모두 규격대로 (세로 %dx%d · 가로 %dx%d)"

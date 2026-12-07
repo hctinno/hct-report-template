@@ -11,8 +11,15 @@
     need_node_modules(d)   # PPTX
     need_node_modules(DOCX_DIR, "docx")   # Word
 
-자동 설치를 원하지 않으면 환경변수 BLUE_REPORT_NO_INSTALL=1 을 준다.
-그때는 설치하지 않고 실행할 명령을 알려준 뒤 멈춘다.
+자동 설치를 원하지 않으면 환경변수 BLUE_REPORT_NO_INSTALL=1 (또는 HCT_OFFLINE=1)을 준다.
+그때는 설치하지 않고 실행할 명령을 알려준 뒤 멈춘다 — 인터넷으로 아무것도 받지 않는다.
+
+외부 프로그램(METIS 같은 데스크톱 앱)이 실행 환경을 대 줄 때 — 실행 어댑터(docs/METIS_INTEGRATION.md)
+    HCT_OFFLINE=1          자동 설치 끔(설치 · 다운로드 없음). 배포 패키지 실행은 늘 이것으로
+    HCT_BROWSER=<경로>     렌더 · PDF · 자동 배치 · PowerPoint 그림에 쓸 Chromium 실행 파일
+    HCT_NODE=<경로>        PowerPoint · Word 생성기를 돌릴 Node.js 실행 파일. Electron 실행 파일을 줄 때는
+                           ELECTRON_RUN_AS_NODE=1 을 함께 준다(엔진이 그대로 넘긴다)
+    node_modules 는 배포 패키지에 들어 있다(pptx/ · docx/) — npm 을 부르지 않는다.
 
     python3 ensure_deps.py --check    # 무엇이 있고 없는지만 본다
     python3 ensure_deps.py --all      # 전부 미리 갖춘다
@@ -37,7 +44,21 @@ BROWSER_HINTS = [
 
 
 def _no_install():
-    return os.environ.get("BLUE_REPORT_NO_INSTALL", "").strip() not in ("", "0")
+    return any(os.environ.get(k, "").strip() not in ("", "0") for k in ("BLUE_REPORT_NO_INSTALL", "HCT_OFFLINE"))
+
+
+def node_bin():
+    """PowerPoint · Word 생성기를 돌릴 Node.js. HCT_NODE 가 있으면 그것(외부 프로그램이 대 준 실행기)."""
+    p = os.environ.get("HCT_NODE", "").strip()
+    if p:
+        if not os.path.isfile(p):
+            sys.exit(f"[준비 필요] HCT_NODE 가 가리키는 파일이 없다: {p}")
+        return p
+    p = shutil.which("node")
+    if not p:
+        sys.exit("[준비 필요] Node.js 가 없다 — PowerPoint · Word 생성에 필요하다. "
+                 "설치하거나 HCT_NODE 로 실행 파일을 알려 준다")
+    return p
 
 
 def _say(msg):
@@ -93,8 +114,11 @@ def need_fonttools():
 
 
 def find_browser():
-    """쓸 수 있는 Chromium 실행 파일을 찾는다. 없으면 None."""
+    """쓸 수 있는 Chromium 실행 파일을 찾는다. 없으면 None. HCT_BROWSER 가 있으면 그것이 먼저다."""
     import glob
+    env = os.environ.get("HCT_BROWSER", "").strip()
+    if env:
+        return env if os.path.isfile(env) else None
     for pat in BROWSER_HINTS:
         for p in sorted(glob.glob(pat), reverse=True):
             if os.path.exists(p):
@@ -137,11 +161,15 @@ def need_node_modules(directory=PPTX_DIR, pkg="pptxgenjs"):
     what = "Word" if pkg == "docx" else "PPTX"
     if os.path.isdir(os.path.join(directory, "node_modules", pkg)):
         return
-    if not shutil.which("npm"):
+    if _no_install():
+        sys.exit(f"[준비 필요] {what} 생성기 의존성(node_modules/{pkg})이 없다 — 배포 패키지가 온전한지 본다.\n"
+                 f"  개발 환경이면: cd {directory} && npm install")
+    npm = shutil.which("npm")            # Windows 는 npm.cmd — 이름만으로는 실행되지 않는다
+    if not npm:
         sys.exit("[준비 필요] npm 이 없다. Node.js 를 설치한다 — https://nodejs.org")
     if _no_install():
         sys.exit(f"[준비 필요] {what} 생성기 의존성이 없다.\n  실행: cd {directory} && npm install")
-    _run(["npm", "install", "--silent", "--prefix", directory], f"{what} 생성기 의존성 설치")
+    _run([npm, "install", "--silent", "--prefix", directory], f"{what} 생성기 의존성 설치")
     if not os.path.isdir(os.path.join(directory, "node_modules", pkg)):
         sys.exit(f"[준비 실패] npm install 후에도 {pkg} 가 없다: {directory}")
 

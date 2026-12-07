@@ -29,7 +29,7 @@
   필요할 때만 쓴다.
 - **발표 덱은 `.claude/skills/blue-report/DESIGN.md`(본문 스타일 한 장)를 먼저 읽고 그 규칙으로 짠다.**
   일하는 방식 · 본문 파일 형식 · 조립 목록 · 위계 · 내용별 그릴 것 · 색 역할 · 금지가 이 한 장에 있다.
-  시각 스타일은 셋 — H 사선 패널형(기본) · A 프레임형 · C 혼합형. 조립 목록 `style:` 한 줄로 고르고 본문 HTML 은
+  시각 스타일은 둘 — H 사선 패널형(기본) · A 프레임형(C 혼합형은 v1.60.0 에서 뺐다). 조립 목록 `style:` 한 줄로 고르고 본문 HTML 은
   같다(`DESIGN.md` 「2-1」 · `assets/blue-style.css`). 맞춤 CSS 를 스타일 이름으로 갈라 짜지 않는다 — 역할 토큰으로 짠다.
   장 짜임은 `LAYOUTS.md`(짜임 카드 12종), 부품 규격은 `COMPONENTS.md`(부품 카드 24종)에서 고른다 — 둘 다
   `scripts/build_cards.py` 가 원본에서 만드는 생성 파일이라 손으로 고치지 않는다(`verify_repo.py` 가 어긋남을 잡는다).
@@ -60,6 +60,12 @@
   참고만 해도 된다. 계통 이름(`bl-`·`br-`)은 새로 짓지 않는다 — 맞춤 클래스는 `x-` 같은 다른 접두어로
   짓는다. 색인은 `.claude/skills/blue-report/README.md` 「6-3. 라이브 덱」.
 - 완료라고 말하기 전에 `check_deck.py` 를 돌리고 결과를 제시한다. 실패가 0 이 아니면 완료가 아니다.
+- **크기 · 여백 · 넘침은 빌드가 잰다.** `build_deck.py` 가 덱을 그려 보고 장마다 밀도 · 배치(`data-fit`)를 박는다
+  (`scripts/layout_fit.py` · `DESIGN.md` 「4-1」). 본문을 쓰는 쪽은 짜임을 고른다 — `check_live.py` 31번(본문 균형)
+  주의가 남으면 상자를 늘리지 말고 짜임을 바꾼다.
+- **외부 프로그램(METIS 등) 연동은 `docs/METIS_INTEGRATION.md`.** `hct.py version · capabilities · generate · validate ·
+  export` 가 JSON 규격(`schemas/`)이고, `scripts/build_package.py` 가 독립 배포 패키지를 만든다. 규격을 깨는 변경은
+  `hct_api.API_VERSION` 을 올리고 `manifest.json` 의 `breakingChanges` 에 적는다. 릴리스 발행 · 외부 배포는 승인 후.
 - 템플릿·스크립트·문서를 고쳤으면 `python3 scripts/verify_repo.py` 를 돌린다. CI 가 push·PR 마다 같은 것을 돌리므로 여기서 통과하지 않으면 CI 도 빨간불이다.
 - `assets/` 를 고쳤으면 `dist/` 를 다시 만들어 함께 커밋한다. `build_single_file.py` 를 세 번 돌린다 — 인자 없이 한 번, `--artifact --brand brand/hct/brand.json` 으로 한 번, 거기에 `--deck minutes` 를 더해 한 번(A4 문서)이다.
 - 자동 점검이 못 잡는 여백과 균형은 `--shots` 로 남긴 PNG 를 눈으로 확인한다.
@@ -78,7 +84,7 @@
 - 브랜드 마크는 모든 슬라이드 우측 상단. 그 여백 띠에 본문을 붙이지 않는다.
 - 기준·라이브 덱은 장마다 머리띠·꼬리띠·쪽번호·로고·워터마크를 단다. `check_live.py` 가 강제한다.
   네 검사기 모두 자리표시자가 남은 산출물과 스타일·폰트가 안 붙은 산출물을 실패로 잡는다.
-  머리띠 마크의 `data-on` 은 마크가 앉는 면을 따른다 — A 는 띠가 지면과 반대라 **반대**, C · H 는 띠가 지면색이라 같음,
+  머리띠 마크의 `data-on` 은 마크가 앉는 면을 따른다 — A 는 띠가 지면과 반대라 **반대**, H 는 띠가 지면색이라 같음,
   H 의 표지는 오른쪽 패널 위라 `dark`(마무리는 1.59 부터 패널 없는 밝은 지면이라 같음). 빌드가 달고 `check_live.py` 가 같은 규칙으로 본다.
 
 ## 산출물

@@ -12,6 +12,7 @@ Chromium이 필요하다. 이 환경에서는 Playwright가 설치한 것을 쓴
 """
 import argparse
 import os
+import pathlib
 import signal
 import sys
 
@@ -28,7 +29,7 @@ def export(deck, out, with_notes=False, wait_ms=2500):
     chrome = need_browser()
     from playwright.sync_api import sync_playwright
 
-    url = "file://" + os.path.abspath(deck) + "?all=1"
+    url = pathlib.Path(deck).resolve().as_uri() + "?all=1"
     with sync_playwright() as p:
         br = p.chromium.launch(executable_path=chrome)
         pg = br.new_page(viewport={"width": 1920, "height": 1080})

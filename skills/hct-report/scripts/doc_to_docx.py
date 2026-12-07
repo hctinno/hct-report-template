@@ -49,7 +49,7 @@ DOCX_DIR = os.path.join(SKILL, "docx")
 FORMS = os.path.join(SKILL, "forms")
 DOC_CSS = os.path.join(SKILL, "assets", "blue-doc.css")
 sys.path.insert(0, HERE)
-from ensure_deps import need_node_modules  # noqa: E402
+from ensure_deps import need_node_modules, node_bin  # noqa: E402
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
@@ -443,7 +443,7 @@ def main():
         with open(fpath, "w", encoding="utf-8") as f:
             json.dump(resolve(raw), f, ensure_ascii=False, indent=1)
         os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
-        r = subprocess.run(["node", os.path.join(DOCX_DIR, "from_doc.js"), mpath,
+        r = subprocess.run([node_bin(), os.path.join(DOCX_DIR, "from_doc.js"), mpath,
                             os.path.abspath(a.brand), os.path.abspath(a.out), fpath],
                            capture_output=True, text=True)
         sys.stderr.write(r.stderr)
