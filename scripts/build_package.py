@@ -129,10 +129,10 @@ def vendor_node(dst):
     for d, pkg in (("pptx", "pptxgenjs"), ("docx", "docx")):
         here = os.path.join(dst, d)
         lock = os.path.exists(os.path.join(here, "package-lock.json"))
-        cmd = [npm, "ci" if lock else "install", "--omit=dev", "--no-audit", "--no-fund", "--silent", "--prefix", here]
-        r = subprocess.run(cmd, capture_output=True, text=True)
+        cmd = [npm, "ci" if lock else "install", "--omit=dev", "--no-audit", "--no-fund", "--loglevel=error"]
+        r = subprocess.run(cmd, cwd=here, capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode != 0 or not os.path.isdir(os.path.join(here, "node_modules", pkg)):
-            sys.exit(f"[실패] {d} node_modules — {(r.stderr or r.stdout).strip()[-300:]}")
+            sys.exit(f"[실패] {d} node_modules (npm 종료 {r.returncode}) — {((r.stderr or '') + (r.stdout or '')).strip()[-1500:]}")
         # .bin 은 npm 이 거는 실행 링크(심볼릭 링크)다 — 엔진은 쓰지 않고, 링크는 패키지에 넣지 않는다
         shutil.rmtree(os.path.join(here, "node_modules", ".bin"), ignore_errors=True)
 

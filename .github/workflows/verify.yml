@@ -108,6 +108,8 @@ jobs:
     name: 독립 패키지 · Windows (한글 · 공백 경로 · 오프라인 · 빈 Python)
     runs-on: windows-latest
     timeout-minutes: 30
+    env:
+      PYTHONIOENCODING: utf-8   # 한글 기록이 \uXXXX 로 깨지지 않게(묶는 단계 · 엔진 바깥 호출)
     steps:
       - uses: actions/checkout@v4
 
