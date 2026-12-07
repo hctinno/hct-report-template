@@ -140,7 +140,7 @@ def vendor_node(dst):
 def vendor_python(dst, platform, pyver):
     target = os.path.join(dst, "vendor", "python")
     cmd = [sys.executable, "-m", "pip", "install", "--quiet", "--target", target,
-           "--only-binary=:all:", "pyyaml", "pillow", "playwright"]
+           "--only-binary=:all:", "--no-compile", "pyyaml", "pillow", "playwright"]
     if platform:
         cmd += ["--platform", platform, "--implementation", "cp"]
         if pyver:
@@ -164,6 +164,14 @@ def build(out, vend_node=False, vend_py=None, pyver=None, make_zip=True):
         vendor_node(dst)
     if vend_py is not None:
         vendor_python(dst, vend_py, pyver)
+    # 실행 부산물(__pycache__ · .pyc)은 넣지 않는다 — verify-package 도 대조하지 않으므로 SHA256SUMS 에 있으면 「없음」이 된다
+    for base, dirs, files in os.walk(dst):
+        for x in [x for x in dirs if x == "__pycache__"]:
+            shutil.rmtree(os.path.join(base, x))
+        dirs[:] = [x for x in dirs if x != "__pycache__"]
+        for f in files:
+            if f.endswith(".pyc"):
+                os.remove(os.path.join(base, f))
     open(os.path.join(dst, "PACKAGE.md"), "w", encoding="utf-8").write(PACKAGE_MD.format(
         version=ver, api=man["apiVersion"],
         pyv="있음" if vend_py is not None else "없음(호스트 Python 에 pyyaml · pillow · playwright)",
