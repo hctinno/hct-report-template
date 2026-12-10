@@ -22,15 +22,15 @@
 
 | 저장소 | 접근 | 기본 브랜치 | 견본 내용 |
 |---|---|---|---|
-| `hctinno/hct-report-template` | 비공개 · `hctinno` 인증 필요 | **`full/main`** | 실제 과제에서 옮겨 온 조직·인원·수치 |
+| `hctinno/hct-report-template` | 공개 · 인증 불필요 | **`full/main`** | 실제 과제에서 옮겨 온 조직·인원·수치 |
 | `hctinno/blue-report` | 공개 · 인증 불필요 | `main` | 같은 규격, 가상 시나리오 |
 
-사내 인원에게는 비공개본을 준다. 비공개본을 공개로 바꾸지는 않는다 — 견본이 자리표시자가
-아니라 실제 과제에서 옮겨 온 사용법 견본이라 조직·인원·수치가 들어 있기 때문이다. 대신
-`scripts/build_public_release.py` 가 그것을 걷어낸 사본을 공개본으로 내보낸다.
+둘 다 공개 저장소다 — 인증 없이 clone 하고 플러그인 · 스킬을 설치한다. 직원 · 사내 에이전트 · 외부 프로그램(METIS)에는
+이 저장소를 준다. 판이 가장 먼저 오르고 연동 규격 · 독립 패키지가 여기서 나온다. 견본에는 실제 과제의 조직·인원·수치가
+사용법 견본으로 들어 있다(보안 대상 아님).
 
-`hctinno` 인증이 없는 에이전트나 바깥 협력사에게는 공개본 주소를 준다. 아래 ①②의 붙여넣기
-문단에서 저장소 주소를 바꾸고 `-b full/main` 을 떼면 그대로 통한다.
+견본 내용까지 가상 시나리오인 사본이 필요하면(교육 자료 · 바깥에 소개할 때) `scripts/build_public_release.py` 가 만드는
+공개본을 준다. 그때는 아래 ①②의 붙여넣기 문단에서 저장소 주소를 바꾸고 `-b full/main` 을 떼면 그대로 통한다.
 
 ## 에이전트별 경로
 
@@ -139,9 +139,7 @@ claude plugin marketplace add hctinno/hct-report-template
 claude plugin install blue-report@hct-tools
 ```
 
-이후 `claude plugin marketplace update` 가 GitHub 최신판을 당긴다. 비공개 저장소이므로 그 PC 에
-`hctinno` 에 닿는 git 인증이 있어야 한다. 인증이 없는 PC 는 마켓플레이스 주소를
-`hctinno/blue-report` 로 바꿔 건다.
+이후 `claude plugin marketplace update` 가 GitHub 최신판을 당긴다. 공개 저장소라 git 인증이 필요 없다.
 
 ## ④ 그 PC 안에서만
 

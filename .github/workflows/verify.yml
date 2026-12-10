@@ -102,7 +102,7 @@ jobs:
   #   · 라이브러리를 동봉한 패키지(win_amd64)를 묶고, 한글 · 공백이 든 경로에 풀어
   #   · 아무 패키지도 없는 빈 Python 으로, 인터넷 설치 없이(HCT_OFFLINE=1) 돌린다.
   #   · Chromium · Node.js 는 호스트가 대 주는 역할(HCT_BROWSER · HCT_NODE)이라 러너의 것을 경로로 넘긴다.
-  # 확인: version · capabilities · generate(발표 HTML · PDF · PPTX, A4 HTML · PDF · Word) · validate · 지원 안 함(종료 2) ·
+  # 확인: version · capabilities · generate(발표 HTML · PDF · PPTX, A4 HTML · PDF · Word) · validate · 지원 안 함(종료 2) · 양식 선택판(pick) ·
   #       무결성(verify-package) · 변조 감지.
   package-windows:
     name: 독립 패키지 · Windows (한글 · 공백 경로 · 오프라인 · 빈 Python)
@@ -181,6 +181,20 @@ jobs:
           $html = Join-Path $out ($p.files | Where-Object { $_ -like '*.html' })
           $va = Run 'validate' @('validate', '--input', $html) 0
           $u = Run 'unsupported' @('generate', '--input', 'examples/integration/request-unsupported.json', '--output', $out) 2
+          # 양식 선택판 — 창을 띄운 채 돌아오고(--start · 따로 도는 서버), 저장 요청을 보내 결과를 읽는다
+          $l = Run 'pick-list' @('pick', '--list') 0
+          if ($l.picks.Count -lt 10) { throw '선택판 목록이 비었다' }
+          $s = Run 'pick-start' @('pick', '--start', '--no-open', '--timeout', '120') 0
+          if ($s.status -ne 'waiting') { throw '선택창이 뜨지 않았다' }
+          $base = ($s.url -split '/picker/')[0]; $tok = ($s.url -split 't=')[1]
+          $page = Invoke-WebRequest -Uri $s.url -UseBasicParsing
+          if ($page.Content -notmatch 'hct-catalog') { throw '선택창 HTML 이 아니다' }
+          $bad = try { Invoke-WebRequest -Method Post -Uri "$base/api/select" -Body '{"token":"x"}' -ContentType 'application/json' -UseBasicParsing; 200 } catch { $_.Exception.Response.StatusCode.value__ }
+          if ($bad -ne 403) { throw "토큰 없는 저장 요청을 막지 못했다 ($bad)" }
+          $body = @{ token = $tok; selection = @{ id = 'doc-report'; title = '윈도 시험 보고'; formats = @('pdf', 'docx') } } | ConvertTo-Json -Depth 4
+          Invoke-RestMethod -Method Post -Uri "$base/api/select" -Body ([Text.Encoding]::UTF8.GetBytes($body)) -ContentType 'application/json; charset=utf-8' | Out-Null
+          $r = Run 'pick-result' @('pick', '--result', $s.resultFile, '--wait', '10') 0
+          if ($r.status -ne 'selected' -or $r.selection.id -ne 'doc-report' -or $r.selection.title -ne '윈도 시험 보고') { throw '선택 결과가 다르다' }
           Add-Content -Path 'assets\blue-live.css' -Value '/* 변조 */'
           $t = Run 'tamper' @('verify-package', '.') 1
           if ($t.ok) { throw '변조를 잡지 못했다' }

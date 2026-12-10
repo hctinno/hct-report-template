@@ -1495,6 +1495,60 @@ def check_manifest(log):
     (log.ok if r.returncode == 0 else log.fail)("연동 매니페스트", msg)
 
 
+def check_picker(log):
+    """양식 선택판 — 목록 · 미리보기가 picks.py 와 맞는지, 그리고 실제로 띄워 고르면 결과 JSON 이 돌아오는지."""
+    label = "양식 선택판"
+    r = run([sys.executable, os.path.join(ROOT, "scripts", "build_picker.py"), "--check"])
+    tail = (r.stdout.strip().splitlines() or [""])[-1]
+    if r.returncode != 0:
+        print(r.stdout)
+        log.fail(label, tail)
+        return
+    import json as _json
+    hct = os.path.join(SCRIPTS, "hct.py")
+    st = _json.loads(run([sys.executable, hct, "pick", "--start", "--no-open", "--timeout", "90"]).stdout)
+    if st.get("status") != "waiting":
+        log.fail(label, f"선택창이 뜨지 않았다 — {st}")
+        return
+    try:
+        from ensure_deps import need_browser
+        from playwright.sync_api import sync_playwright
+    except Exception as e:
+        log.warn(label, f"{tail} · 띄워 보기 생략 — {e}")
+        return
+    errs, wide = [], []
+    with sync_playwright() as pw:
+        br = pw.chromium.launch(executable_path=need_browser())
+        for w, h in ((390, 844), (1440, 900)):
+            pg = br.new_page(viewport={"width": w, "height": h})
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+            pg.goto(st["url"])
+            pg.wait_for_timeout(600)
+            if pg.evaluate("document.documentElement.scrollWidth") > w:
+                wide.append(w)
+            broken = pg.evaluate("[...document.images].filter(i => i.getAttribute('src') && i.complete && i.loading !== 'lazy' && !i.naturalWidth).length")
+            if broken:
+                errs.append(f"깨진 그림 {broken}개")
+            if w == 1440:
+                pg.click('article[data-id="doc-minutes"] .pick')
+                pg.fill("#f-title", "주간 회의")
+                pg.click("#saveBtn")
+                pg.wait_for_timeout(600)
+            pg.close()
+        br.close()
+    res = _json.loads(run([sys.executable, hct, "pick", "--result", st["resultFile"], "--wait", "10"]).stdout)
+    sel = res.get("selection") or {}
+    ok = res.get("status") == "selected" and sel.get("id") == "doc-minutes" and sel.get("title") == "주간 회의"
+    msg = f"{tail} · 띄워 고르기 {'→ ' + sel.get('id', '?') if ok else '실패 ' + res.get('status', '?')}"
+    if wide:
+        msg += f" · 가로 넘침 {wide}"
+    if errs:
+        msg += f" · 콘솔 오류 {errs[:2]}"
+    print(f"  {msg}")
+    (log.ok if ok and not wide and not errs else log.fail)(label, msg)
+
+
 # ------------------------------------------------------------------ 배포
 
 def check_package(log, out_dir):
@@ -1813,6 +1867,7 @@ def main():
             print("\n── 배포 매니페스트 ──")
             check_plugin(log)
             check_agent_skill(log, tmp)
+            check_picker(log)
             check_package(log, tmp)
         if "sync" in only:
             print("\n── HTML · PPTX 내용 동기화 ──")

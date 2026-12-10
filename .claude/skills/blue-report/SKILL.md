@@ -31,7 +31,7 @@ description: "사내 보고서·발표 덱·회의록·현황판을 회사 공�
 | 회의록 (A4 인쇄) | `minutes` | `assets/doc-minutes.html` | A4 문서 · `check_doc.py` |
 | 고쳐 가며 쓰는 현황판 · 대시보드 | `manage` | `assets/board-manage.html` | HCT 웹 디자인 템플릿 v2.1.0 · `check_board.py` |
 
-판단 기준은 하나다 — **요청에서 읽히면 묻지 말고 고른다.** 「회의록 · 미팅 노트」면 `minutes`,
+판단 기준은 하나다 — **요청에서 읽히면 묻지 말고 고른다. 읽히지 않으면 「2-0」 선택판을 띄운다.** 「회의록 · 미팅 노트」면 `minutes`,
 「관리보드 · 대시보드 · 현황판 · 체크리스트 화면」이면 `manage`, 그 밖은 전부 `standard`.
 고른 것을 한 줄로 밝히고 바로 만든다. 카탈로그는 결과물이 아니라 부품을 가져오거나 참고하는 부품첩이다.
 
@@ -40,6 +40,23 @@ description: "사내 보고서·발표 덱·회의록·현황판을 회사 공�
 만드는 생성 파일이다 — 손으로 고치지 않는다. 시각 스타일은 조립 목록 `style:` 한 줄로 고른다 — H 사선 패널형(기본 · 적지 않으면 이것) ·
 A 프레임형(C 혼합형은 v1.60.0 에서 뺐다). 본문 HTML 은 같다(`DESIGN.md` 「2-1」). 관리보드는 HCT 웹 디자인 템플릿 v2.1.0 의 `hct-*` 부품으로 짠다.
 실제로 동작하는 웹 앱은 웹 디자인 템플릿(React + Tailwind)을 직접 쓴다.
+
+## 2-0. 양식 선택판 — 요청에서 양식이 읽히지 않을 때
+
+요청에서 양식이 읽히지 않으면(「보고서 만들어줘」처럼) 임의로 고르지 말고 **선택판**을 띄운다. 사용자 PC 브라우저에
+실제 견본 미리보기 카드(발표 덱 H · A, A4 6종, 관리보드, FCC/KC 3종)가 뜨고, 양식 하나와 제목 · 보고 대상 · 분량 ·
+출력 형식 · 메모를 받는다. 로컬 `127.0.0.1` 에서만 돈다.
+
+```bash
+python3 <스킬>/scripts/hct.py pick --start                          # 창을 띄우고 바로 돌아온다 → resultFile
+python3 <스킬>/scripts/hct.py pick --result <resultFile> --wait 60  # status 가 waiting 이 아닐 때까지 되풀이
+```
+
+- `selected` → `selection` 의 양식 · 스타일 · 형식과 `next` 명령(`hct.py new …` → 내용 쓰기 → `hct.py build … --formats …`)을 따른다.
+  title · memo · audience · length 는 본문을 쓸 때의 입력이다. 발표 덱 A 는 `hct.py new present <폴더> --style a`.
+- `no-display`(원격 · 클라우드 세션처럼 사용자 화면이 없는 곳) → `hct.py pick --list` 의 목록으로 선택지 질문 도구(AskUserQuestion)를 쓴다.
+- `cancelled` · `expired` → 글로 묻는다. 사용자가 「[보고서 양식 선택]」 요약을 붙여 넣으면 그것을 결과로 쓴다.
+- 양식 목록의 기준은 `scripts/picks.py` 하나다. 미리보기 이미지는 `scripts/build_picker.py`(저장소)가 실제 견본을 렌더해 만든다.
 
 ## 2-1. 보관 양식 — 이름을 짚거나 PowerPoint 가 꼭 필요할 때만
 
