@@ -14,6 +14,11 @@ claude plugin marketplace update blue-tools   # 최신판 받기
 
 ---
 
+## 1.13.1 — 2026-12-10
+
+- 점검(CI) — 저장소 점검 러너를 `ubuntu-24.04` 로 고정(26.04 새 이미지에서 Playwright 시스템 패키지 설치가 실패).
+  설치본 `skills/hct-report/pptx/package-lock.json` 이 빠져 「설치본이 원본과 다르다」로 실패하던 것을 바로잡았다.
+
 ## 1.13.0 — 2026-12-10
 
 **본문만 쓰고 빌드가 틀을 씌운다 · 스타일 H · 자동 배치 · 양식 선택판.** 1.12.0 이후 원본의 변경을 모았다.

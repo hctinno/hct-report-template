@@ -272,6 +272,14 @@ def regenerate(out):
     plugin.json 의 판 · 치환된 문서를 그대로 따라야 한다. 다시 만들지 않으면 1.60.0 처럼
     공개본 점검에서 「판 어긋남」 · 「설치본이 원본과 다르다」로 실패한다."""
     eng = os.path.join(out, ".claude", "skills", "blue-report", "scripts")
+    # 원본 pptx/ · docx/ 의 package-lock.json 은 gitignore 대상이라 추출되지 않는다. 그대로 설치본을 다시 펼치면
+    # 설치본의 잠금 파일까지 지워지고, CI 가 npm install 로 원본 쪽 잠금을 새로 만들면 「설치본이 원본과 다르다」가 된다.
+    # 설치본에 실려 있던 잠금을 원본 자리에 먼저 놓는다(원본 쪽은 gitignore 라 공개본 커밋에는 들어가지 않는다).
+    for d in ("pptx", "docx"):
+        have = os.path.join(out, "skills", "hct-report", d, "package-lock.json")
+        src = os.path.join(out, ".claude", "skills", "blue-report", d, "package-lock.json")
+        if os.path.isfile(have) and not os.path.isfile(src):
+            shutil.copy(have, src)
     # 양식 선택판 미리보기는 그림이라 유출 검사(글자 대조)가 보지 못한다 — 치환을 먹은 공개본 견본으로 다시 찍는다
     for cmd, what in (([sys.executable, os.path.join(out, "scripts", "build_picker.py")], "양식 선택판 미리보기"),
                       ([sys.executable, os.path.join(eng, "hct.py"), "manifest", "--write"], "manifest.json"),
