@@ -39,7 +39,9 @@ permissions:
 jobs:
   verify:
     name: 기준 덱 · 카탈로그 · 회의록 · 관리보드 · 보관 양식 · PPTX · dist · 인코딩 · 배포 · 버전
-    runs-on: ubuntu-latest
+    # ubuntu-latest 가 26.04 로 바뀐 뒤 이미지 판에 따라 Playwright 의 시스템 패키지(--with-deps) 설치가 깨진다.
+    # Playwright 가 지원하는 24.04 로 고정한다 — 26.04 지원이 확인되면 되돌린다.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
 
     steps:
