@@ -61,9 +61,14 @@ def clean(sel):
     if not p:
         raise ValueError("모르는 양식")
     fmts = [f for f in sel.get("formats") or [] if f in p["formats"]] or list(p["default"])
+    kind = str(sel.get("kind") or "")
+    if kind not in P.kinds_of(p):            # 묶은 카드(긴 문서)는 고른 종류, 아니면 카드의 종류
+        kind = p["kind"]
+    kname = next((k["name"] for k in p.get("kinds") or [] if k["kind"] == kind), None)
     txt = lambda k, n: str(sel.get(k) or "").strip()[:n]
     aud = txt("audience", 40)
-    return {"id": p["id"], "name": p["name"], "group": p["group"], "purpose": p["purpose"], "kind": p["kind"],
+    return {"id": p["id"], "name": p["name"] + (f" — {kname}" if kname else ""), "group": p["group"],
+            "purpose": p["purpose"], "kind": kind,
             "style": p.get("style"), "title": txt("title", 200), "audience": aud if aud in P.AUDIENCES else P.AUDIENCES[0],
             "length": txt("length", 40) or p["pages"], "formats": fmts, "memo": txt("memo", 2000)}
 

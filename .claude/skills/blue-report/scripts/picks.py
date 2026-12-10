@@ -7,7 +7,8 @@
   id        선택 결과에 실리는 이름(영문 · 짧게)
   group     선택창의 묶음
   purpose   hct.py 목적(present · document · board · external)
-  kind      hct.py new --kind 값(발표 덱은 deck)
+  kind      hct.py new --kind 값(발표 덱은 deck). kinds 가 있으면 그 첫 값이 기본
+  kinds     한 카드 안에서 다시 고르는 종류(선택) — [{"kind", "name"}]. 짜임이 같고 내용 구성만 다른 양식을 묶는다
   style     발표 덱만 — h(기본) · a
   name      카드 제목
   badge     카드 표식(없으면 빈 문자열)
@@ -16,10 +17,14 @@
   pages     보통 분량
   formats   고를 수 있는 형식(hct.py formats 의 ok · partial 만)
   default   기본으로 체크할 형식
-  shots     미리보기로 쓸 쪽(1부터) — 발표 덱은 장 번호, 문서는 쪽 번호, 보드는 화면 1
+  shots     미리보기로 쓸 쪽(1부터) — 발표 덱은 장 번호, 문서는 쪽 번호, 보드는 화면 1.
+            kinds 가 있는 카드는 [종류, 쪽] — 종류마다 그 양식다운 쪽을 보인다
+  labels    미리보기 쪽마다의 설명(선택) — 미리보기 창 아래에 나온다
+
+보관 양식(FCC/KC 인증 보고 · 고정 지면 덱 등)은 넣지 않는다 — 사용자가 이름을 짚을 때만 쓰는 양식이다(CLAUDE.md).
 """
 
-GROUPS = ["발표 보고", "문서 보고", "현황 관리", "대외 제출"]
+GROUPS = ["발표 보고", "문서 보고", "현황 관리"]
 
 PICKS = [
     {"id": "deck-h", "group": "발표 보고", "purpose": "present", "kind": "deck", "style": "h",
@@ -39,31 +44,23 @@ PICKS = [
      "summary": "요약 · 지표 · 실적 · 리스크 · 요청 · 결재란을 갖춘 결재용 문서",
      "fits": "업무 보고, 실적 보고, 검토 보고, 결재 문서",
      "pages": "2~6쪽", "formats": ["pdf", "html", "docx"], "default": ["pdf", "docx"],
-     "shots": [1, 2]},
+     "shots": [1, 2], "labels": ["첫 쪽 · 결재 정보 · 결정 요청 · 요약", "지표 · 실적 표"]},
     {"id": "doc-minutes", "group": "문서 보고", "purpose": "document", "kind": "minutes",
      "name": "회의록 (A4)", "badge": "",
      "summary": "안건 · 논의 · 결정 · 액션아이템(담당 · 기한)",
      "fits": "정기 회의, 프로젝트 회의, 고객 미팅",
      "pages": "1~3쪽", "formats": ["pdf", "html", "docx"], "default": ["pdf", "docx"],
      "shots": [1, 2]},
-    {"id": "doc-plan", "group": "문서 보고", "purpose": "document", "kind": "plan",
-     "name": "종합 계획서 (A4)", "badge": "",
-     "summary": "표지 · 목차 · 장 구성의 긴 문서. 연간 계획 · 사업 계획서",
-     "fits": "연간 계획, 사업 계획서, 종합 보고서",
-     "pages": "10~25쪽", "formats": ["pdf", "html", "docx"], "default": ["pdf", "docx"],
-     "shots": [1, 2, 4]},
-    {"id": "doc-policy", "group": "문서 보고", "purpose": "document", "kind": "policy",
-     "name": "규정 · 사규 (A4)", "badge": "",
-     "summary": "조 · 항 · 호 체계와 개정 이력 · 결재란",
-     "fits": "사규 제정 · 개정, 업무 기준, 지침",
-     "pages": "2~10쪽", "formats": ["pdf", "html", "docx"], "default": ["pdf", "docx"],
-     "shots": [1, 2]},
-    {"id": "doc-manual", "group": "문서 보고", "purpose": "document", "kind": "manual",
-     "name": "매뉴얼 · 가이드 (A4)", "badge": "",
-     "summary": "목차 · 단계별 절차 · 화면 캡처 자리",
-     "fits": "업무 매뉴얼, 사용 가이드, 온보딩 자료",
-     "pages": "3~15쪽", "formats": ["pdf", "html", "docx"], "default": ["pdf", "docx"],
-     "shots": [1, 2]},
+    {"id": "doc-long", "group": "문서 보고", "purpose": "document", "kind": "plan",
+     "kinds": [{"kind": "plan", "name": "종합 계획서"}, {"kind": "policy", "name": "규정 · 사규"},
+               {"kind": "manual", "name": "매뉴얼 · 가이드"}],
+     "name": "긴 문서 · 표지형 (A4)", "badge": "",
+     "summary": "표지 · 목차 · 장 구성의 긴 문서. 계획서 · 규정 · 매뉴얼 중 하나를 고른다",
+     "fits": "연간 · 사업 계획서, 사규 제정 · 개정, 업무 매뉴얼 · 가이드",
+     "pages": "5~25쪽", "formats": ["pdf", "html", "docx"], "default": ["pdf", "docx"],
+     "shots": [["plan", 1], ["plan", 5], ["policy", 3], ["manual", 4]],
+     "labels": ["종합 계획서 · 표지", "종합 계획서 · 실적 표와 막대", "규정 · 사규 · 조 · 항 · 호와 표",
+                "매뉴얼 · 화면 캡처와 절차"]},
     {"id": "doc-notice", "group": "문서 보고", "purpose": "document", "kind": "notice",
      "name": "공지 (A4 1쪽)", "badge": "",
      "summary": "제목 · 요지 · 세부 · 문의처를 한 쪽에",
@@ -76,24 +73,6 @@ PICKS = [
      "fits": "과제 현황판, 프로젝트 관리, 점검표, 대시보드",
      "pages": "화면 1개", "formats": ["html"], "default": ["html"],
      "shots": [1]},
-    {"id": "fcc-a", "group": "대외 제출", "purpose": "external", "kind": "a",
-     "name": "FCC/KC 인증 보고 · 경영 요약", "badge": "",
-     "summary": "결정 · 승인용 요약 보고",
-     "fits": "인증 결과 보고, 고객 제출 요약",
-     "pages": "2~4쪽", "formats": ["pdf", "html"], "default": ["pdf"],
-     "shots": [1, 2]},
-    {"id": "fcc-b", "group": "대외 제출", "purpose": "external", "kind": "b",
-     "name": "FCC/KC 인증 보고 · 분석 대시보드", "badge": "",
-     "summary": "측정 수치 비교 · 추이 중심",
-     "fits": "측정 결과 분석, 기술 검토",
-     "pages": "3~6쪽", "formats": ["pdf", "html"], "default": ["pdf"],
-     "shots": [1, 2]},
-    {"id": "fcc-c", "group": "대외 제출", "purpose": "external", "kind": "c",
-     "name": "FCC/KC 인증 보고 · 근거 자료집", "badge": "",
-     "summary": "재현 · 감사 대응용 근거 묶음",
-     "fits": "감사 대응, 재현 자료, 상세 근거",
-     "pages": "5쪽 이상", "formats": ["pdf", "html"], "default": ["pdf"],
-     "shots": [1, 2]},
 ]
 
 # 선택창에서 함께 받는 것 — 선택 결과(selection)의 키
@@ -108,6 +87,11 @@ AUDIENCES = ["경영진", "팀 · 부서", "전사 공유", "고객 · 외부", 
 
 FORMAT_NAMES = {"html": "HTML(브라우저 · 발표)", "pdf": "PDF(배포 · 인쇄)", "pptx": "PowerPoint",
                 "docx": "Word(고쳐 쓸 판)"}
+
+
+def kinds_of(pick):
+    """그 카드에서 고를 수 있는 종류 — kinds 가 없으면 kind 하나."""
+    return [k["kind"] for k in pick.get("kinds") or []] or [pick["kind"]]
 
 
 def by_id(pid):
