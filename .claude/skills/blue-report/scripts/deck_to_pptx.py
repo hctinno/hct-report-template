@@ -156,6 +156,8 @@ def extract(html, work):
         title = pg.evaluate("() => (document.querySelector('.bl-rf-name')||{}).textContent || document.title")
         # 시각 스타일 — data-style 이 없으면 A(옛 빌드). H 는 PowerPoint 레이아웃도 사선 패널 판으로 고른다
         style = pg.evaluate("() => (document.querySelector('main.bl-deck')||{dataset:{}}).dataset.style || 'a'")
+        if style in ("d", "m"):
+            sys.exit(f"style {style} 는 아직 HTML · PDF 만 — PowerPoint 판은 h · a 로 빌드한 HTML 에서 뽑는다(build_deck.py --style h)")
         n = pg.evaluate("() => document.querySelectorAll('.bl-sl').length")
         for k in range(n):
             pg.evaluate("(k) => blDeck.go(k)", k)

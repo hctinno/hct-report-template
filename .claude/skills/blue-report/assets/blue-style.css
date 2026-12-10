@@ -1,16 +1,17 @@
 /* ════════════════════════════════════════════════════════════════════
-   시각 스타일 — H(사선 패널 · 기본) · A(프레임)
+   시각 스타일 — 기본형 h(사선 패널) · 프레임형 a · 다크형 d · 모노형 m   (이름은 「○○형」, 코드는 data-style 값)
    ════════════════════════════════════════════════════════════════════
    본문 HTML · 부품(bl-*) · 조립 방식 · 발표 엔진은 하나다. 스타일은 「보이는 규칙」만 바꾼다 —
    조립 목록 deck.yaml 의 `style: h|a` 한 줄이 덱 본체 <main class="bl-deck" data-style> 를 달고
    (html 이 아니라 덱에 단다 — 아티팩트 · 다른 문서에 끼워 넣어도 스타일이 남는다) 이 파일이 토큰과 규칙을 덮는다.
    A 는 blue-live.css 그대로라 이 파일을 부르지 않는다.
 
-   H 사선 패널형 2016 CI 서식의 기운 + 최신 덱 구조. 표지는 오른쪽 사선 패널(딥 블루 그라데이션),
+   h 기본형     2016 CI 서식의 기운 + 최신 덱 구조. 표지는 오른쪽 사선 패널(딥 블루 그라데이션),
                간지는 그 거울상(왼쪽). 사선은 패널과 머리 탭에만 — 본문 상자는 직각. 마무리는 밝은 지면 가운데 메시지 ·
                두 줄 선. 발표 화면 대비(옅은 면 금지 · 진한 보조 글자 · 흰 카드 + CI 테두리). → 기본값.
-   A 프레임형  짙은 머리띠 · 꼬리띠가 장을 감싼다. 제목 한 굵기 + 형광 밴드. 카드 상자. 밝은 장 연속.
+   a 프레임형   짙은 머리띠 · 꼬리띠가 장을 감싼다. 제목 한 굵기 + 형광 밴드. 카드 상자. 밝은 장 연속.
                → 길 찾기 · 발표 도구가 앞에 선다. 회의 진행 · 근거 추적.
+   d · m       2026-12 확장(HTML · PDF 만, PowerPoint 는 h · a) — 이 파일 끝 「다크형 · 모노형」.
    (C 혼합형 · B 에디토리얼형은 시안 비교 뒤 뺐다 — style: c 는 빌드가 오류로 알린다.)
 
    규칙
@@ -22,7 +23,7 @@
    ════════════════════════════════════════════════════════════════════ */
 
 /* 계통 CSS 표지 — 한 파일로 묶여도 검사기가 덱의 맞춤 CSS 와 가른다(check_live _SYS_SIGS) */
-:root { --bl-style: "h a"; }
+:root { --bl-style: "h a d m"; }
 
 
 /* 어두운 장 — 본문에 bl-sl--dark 를 단 장에 간지 목차가 올 때 글자를 어두운 면에 맞춘다 */
@@ -40,7 +41,7 @@
 
 
 /* ════════════════════════════════════════════════════════════════════
-   H 사선 패널형 — 기본값
+   기본형(h) · 사선 패널 — 기본값
    ════════════════════════════════════════════════════════════════════
    규칙 (2026-11 시안 확정 · references/decisions 참고)
    · 사선은 기울기 하나(가로 이동 = 세로 높이 × 0.3) — 표지 오른쪽 패널, 간지 · 부록 간지 왼쪽 패널,
@@ -242,3 +243,281 @@
 .bl-deck[data-style="h"] .bl-sl--panel-l .bl-chapter--toc:has(.bl-chapter-toc--compact) { row-gap: var(--bl-sp-1) }
 .bl-deck[data-style="h"] .bl-sl--panel-l .bl-chapter--toc:has(.bl-chapter-toc--compact) .bl-title { font-size: 3rem }
 .bl-deck[data-style="h"] .bl-sl--panel-l .bl-chapter--toc:has(.bl-chapter-toc--compact) .bl-chapter-nav { margin-top: var(--bl-sp-2) }
+
+
+/* ════════════════════════════════════════════════════════════════════
+   다크형(d) · 모노형(m) — 2026-12 확장 (시안 05 · 06, HCT 블루. 그라데이션형은 기본형과 겹쳐 뺐다)
+   ════════════════════════════════════════════════════════════════════
+   공통 — 띠는 지면색(H 와 같은 마크 규칙: 마크 · 워터마크는 앉는 지면을 따른다).
+   형광 밴드 대신 굵기 · 색으로 핵심구를 세운다. 발표 화면 대비는 H 와 같이 올린다.
+   D  모든 장이 어두운 지면(--br-dark). 장마다 옅은 빛 번짐 · 1px 테두리 카드 · 알약 머리 탭. → 화면 발표 · 기술 보고.
+   M  흑백 두 색 · 알약 · 검정 원 번호. 표지에만 색 번짐, 간지 · 마무리는 검정. → 깔끔한 사내 보고.
+   빛 번짐은 장의 ::before 그림 — 글자 대비 판정(check_live)은 장 바탕색으로 한다. */
+.bl-deck:is([data-style="d"], [data-style="m"]) {
+  --bl-band:         transparent;
+  --bl-band-ink:     var(--br-text);
+  --bl-band-sub:     var(--br-text-2-hi);
+  --bl-band-line:    var(--br-line-hi);
+  --bl-band-inv:     transparent;
+  --bl-band-inv-ink: var(--br-on-dark);
+  --bl-band-inv-sub: var(--br-on-dark-2);
+  --bl-hi:  transparent;
+  --bl-hi2: transparent;
+  --bl-hd-h: 8.5%;  --bl-hd-min: 4rem;
+  --bl-rf-h: 6.4%;  --bl-rf-min: 3.2rem;
+  --br-text-2:   var(--br-text-2-hi);
+  --br-text-3:   var(--br-text-3-hi);
+  --br-hairline: var(--br-line-hi);
+  --br-card-line: var(--br-line-hi);
+  --br-chip-line: var(--br-line-hi);
+  --br-tint:     var(--br-card);
+  --br-mark-mute: var(--br-data-4);
+}
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl { background: var(--br-card) }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl > :is(.bl-hd, .bl-bd, .bl-rf, .bl-sig) { position: relative; z-index: 1 }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-hd { border-bottom: 1px solid var(--br-hairline) }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--dark .bl-hd { border-bottom-color: var(--br-dark-line) }
+.bl-deck:is([data-style="d"], [data-style="m"]) :is(.bl-sl--cover, .bl-sl--chapter, .bl-sl--apxdiv, .bl-sl--closing) .bl-hd { border-bottom-color: transparent }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-rf,
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--dark .bl-rf { border-top-color: transparent }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-pg { font-weight: 700 }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--dark .bl-rf-name { color: var(--br-on-dark-2) }
+/* 머리 탭 — 알약. 장 번호 + 절 이름 */
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-code {
+  display: inline-flex; align-items: center; gap: var(--bl-sp-1);
+  padding: .55rem 1.3rem; border-radius: var(--bl-r-pill); line-height: 1
+}
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-code b { margin-right: var(--bl-sp-1) }
+/* 제목 — 형광 밴드를 걷고 굵기 · 색으로 */
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-title { font-weight: 800; letter-spacing: -.045em }
+.bl-deck:is([data-style="d"], [data-style="m"]) :is(.bl-title, .bl-fin-l2) :is(em, mark, b, strong),
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-bd mark,
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--dark :is(.bl-title, .bl-bd) :is(em, mark) {
+  background: none; box-shadow: none; padding: 0; border-radius: 0; font-weight: 800
+}
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-bd mark { color: var(--br-mark) }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--dark .bl-bd mark { color: var(--br-accent-on-dark) }
+.bl-deck:is([data-style="d"], [data-style="m"]) :is(.bl-chapter-no, .bl-stat-v, .bl-gist-v, .bl-kpi-v) { font-variant-numeric: normal }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-stat-v { font-weight: 800 }
+/* 워터마크 — 모든 장 같은 크기 · 같은 자리 */
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl .br-watermark {
+  width: 37.5rem; max-width: none; right: 5rem; bottom: 5.42rem; opacity: .065; mix-blend-mode: multiply
+}
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--dark .br-watermark { opacity: .12; mix-blend-mode: screen }
+/* 장 그림 층 — 메시 · 빛 번짐 */
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl::before {
+  content: none; position: absolute; inset: 0; z-index: 0; pointer-events: none
+}
+
+/* 보고 순서 공통 — 왼쪽 제목 · 장 이름 줄, 오른쪽 번호 목록 */
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--agenda .bl-bd {
+  display: grid; grid-template-columns: minmax(0, 26%) minmax(0, 1fr); column-gap: 8%; align-items: center
+}
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--agenda .bl-title {
+  grid-column: 1; margin: 0; padding: 0; border: 0; font-size: 4.6rem; line-height: 1.1
+}
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--agenda .bl-title::after { display: none }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--agenda .bl-title em {
+  display: block; margin-top: 1.6rem; font-size: 1.8rem; font-weight: 700; line-height: 1.5; letter-spacing: -.01em; color: var(--br-text-2)
+}
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--agenda .bl-agenda { grid-column: 2; flex: none; align-content: center; gap: 0; grid-auto-rows: auto; border-top: 0 }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--agenda .bl-agenda > li {
+  grid-template-columns: 7rem minmax(0, 17rem) minmax(0, 1fr); border-top: 0; border-bottom: .1rem solid var(--br-hairline); padding: 1.6rem 0
+}
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--agenda .bl-agenda > li > h3 { font-size: 2.2rem }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--agenda .bl-agenda:has(> li:nth-child(6)) > li { padding: .35rem 0 }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--agenda .bl-agenda:has(> li:nth-child(6)) > li > h3 { font-size: 1.8rem }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--agenda .bl-agenda:has(> li:nth-child(6)) > li > span { font-size: 1.5rem; line-height: 1.35 }
+
+/* 간지 공통 — 어두운 지면 · 큰 가는 번호 */
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--chapter .bl-chapter-no { font-size: 13rem; font-weight: 300; letter-spacing: -.06em; color: var(--br-on-dark) }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--chapter .bl-chapter-k { color: var(--br-on-dark-2); letter-spacing: .22em; font-weight: 800 }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--chapter .bl-title { color: var(--br-on-dark) }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--chapter .bl-chapter-nav > li.is-on { border-top-width: .4rem; font-weight: 800 }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--apxdiv .bl-apxdiv > b { color: var(--br-on-dark); font-weight: 300; font-size: 13rem }
+
+/* 마무리 공통 — 가운데 메시지 · 알약 질의응답 */
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--closing .bl-fin { align-items: center; text-align: center; justify-content: center; padding: 0 12rem }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--closing .bl-fin-l1 { font-size: var(--bl-fs-lede); font-weight: 700; letter-spacing: .04em; color: var(--br-on-dark-2) }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--closing .bl-fin-l2 { font-weight: 300; font-size: 5.4rem; line-height: 1.16; letter-spacing: -.04em; color: var(--br-on-dark) }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--closing .bl-fin-l2 .bl-fin-w { color: inherit }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--closing .bl-fin-mk { font-weight: 800; color: var(--br-on-dark) }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--closing .bl-fin-mk::before { display: none }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--closing .bl-fin-rule { display: none }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--closing .bl-fin-ty {
+  margin-top: 2.6rem; padding: 1rem 3rem; border-radius: var(--bl-r-pill);
+  font-size: 2.2rem; font-weight: 800; letter-spacing: .26em;
+  background: var(--br-on-dark); color: var(--br-deep)
+}
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--closing .bl-fin-sig { margin-top: 1.8rem; color: var(--br-on-dark-2) }
+
+/* 표지 공통 — 왼쪽 글 · 알약 눈썹 */
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--cover .bl-bd { align-items: flex-start; text-align: left; padding-right: 38% }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--cover .bl-cover-k {
+  display: inline-flex; align-items: center; padding: .6rem 1.4rem; border-radius: var(--bl-r-pill); font-size: 1.5rem
+}
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--cover .bl-title { font-size: 6.6rem; font-weight: 800; line-height: 1.06; letter-spacing: -.05em }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--cover .bl-title em { display: block }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--cover .bl-cover-rule { display: none }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--cover .bl-cover-one { margin-top: var(--bl-sp-4) }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--cover .bl-sig { right: auto; left: var(--bl-gut); justify-items: start; text-align: left }
+
+
+/* ── 다크형(d) ─────────────────────────────────────────────────────────── */
+/* 모든 장이 어두운 지면 — 밝은 지면용 역할 토큰을 어두운 짝으로 돌린다.
+   본문 부품 · 맞춤 CSS 가 역할 토큰(--br-text · --br-card · --br-cat-* …)으로 짜여 있으면 그대로 어두운 지면에 맞는다.
+   장 단위로 건다 — 패턴첩 장(.xf, 자체 밝은 팔레트)은 빌드가 밝은 지면으로 남겨 두고 토큰도 그대로 쓴다 */
+.bl-deck[data-style="d"] .bl-sl--dark {
+  --br-page:  var(--br-dark);
+  --br-card:  color-mix(in srgb, var(--br-on-dark) 4%, var(--br-dark));
+  --br-tint:  color-mix(in srgb, var(--br-on-dark) 7%, var(--br-dark));
+  --br-track: var(--br-dark-line);
+  --br-text:   var(--br-on-dark);
+  --br-text-2: var(--br-on-dark-2);
+  --br-text-3: var(--br-on-dark-2);
+  --br-text-2-hi: var(--br-on-dark-2);
+  --br-text-3-hi: var(--br-on-dark-2);
+  --br-hairline:  var(--br-dark-line);
+  --br-card-line: var(--br-dark-line);
+  --br-chip-line: var(--br-dark-line);
+  --br-line-hi:   var(--br-mark-mid-dark);
+  --br-mark:      var(--br-mark-dark);
+  --br-mark-mid:  var(--br-mark-mid-dark);
+  --br-mark-mute: var(--br-mark-mid-dark);
+  --br-data-1: var(--br-data-dark-1); --br-data-2: var(--br-data-dark-2); --br-data-3: var(--br-data-dark-3);
+  --br-data-4: var(--br-data-dark-4); --br-data-5: var(--br-data-dark-5);
+  --br-cat-1: var(--br-cat-dark-1); --br-cat-2: var(--br-cat-dark-2); --br-cat-3: var(--br-cat-dark-3);
+  --br-cat-4: var(--br-cat-dark-4); --br-cat-5: var(--br-cat-dark-5); --br-cat-6: var(--br-cat-dark-6);
+  /* 짙은 채움(남색 · 딥 블루) → 밝은 강조 채움. 채움 위 「흰 글자」(--br-card)는 어두운 면색이 되어 그대로 읽힌다 */
+  --br-navy:  var(--br-accent-on-dark);
+  --br-deep:  var(--br-accent-on-dark);
+  --br-chan-1: var(--br-mark-dark);
+  --br-bar-1:  var(--br-mark-dark);
+  --br-ok-text:    var(--br-ok-on-dark);
+  --br-warn-text:  var(--br-warn-on-dark);
+  --br-alert-text: var(--br-alert-on-dark);
+  --br-ok-bg:    color-mix(in srgb, var(--br-ok-on-dark) 14%, var(--br-dark));
+  --br-warn-bg:  color-mix(in srgb, var(--br-warn-on-dark) 14%, var(--br-dark));
+  --br-alert-bg: color-mix(in srgb, var(--br-alert-on-dark) 14%, var(--br-dark));
+  /* 디자인 언어 토큰(맞춤 장 --bl-pt-*)도 어두운 짝으로 */
+  --bl-pt-ink: var(--br-on-dark); --bl-pt-ink-3: var(--br-on-dark-2); --bl-pt-mute: var(--br-on-dark-2);
+  --bl-pt-line: var(--br-mark-mid-dark); --bl-pt-line-2: var(--br-dark-line); --bl-pt-frame: var(--br-dark-line);
+  --bl-pt-paper: var(--br-card); --bl-pt-tint: var(--br-tint); --bl-pt-band: var(--br-cover);
+  --bl-pt-brand: var(--br-mark-dark); --bl-pt-brand-2: var(--br-accent-on-dark);
+  --bl-pt-hi: color-mix(in srgb, var(--br-accent-on-dark) 32%, transparent);
+  --bl-pt-ok: var(--br-ok-on-dark); --bl-pt-no: var(--br-alert-on-dark); --bl-pt-amber: var(--br-amber);
+}
+/* 강조 채움 판(남색 채움 + 밝은 글자 짝으로 짠 부품) — 강조색을 물들인 어두운 판 + 강조색 테두리, 글자는 밝게 */
+.bl-deck[data-style="d"] .bl-sl--dark :is(.bl-icard.is-on, .bl-kpi--fill, .bl-tc--fill, .bl-org-box--top, .bl-gantt-h, .bl-simq-hub) {
+  background: color-mix(in srgb, var(--br-accent-on-dark) 24%, var(--br-dark)); border: 1px solid var(--br-accent-on-dark)
+}
+.bl-deck[data-style="d"] .bl-sl--dark :is(.bl-icard.is-on, .bl-kpi--fill, .bl-tc--fill, .bl-org-box--top, .bl-gantt-h, .bl-simq-hub) * { color: var(--br-on-dark) }
+.bl-deck[data-style="d"] .bl-sl--dark :is(.bl-kpi--fill .bl-kpi-v, .bl-tc--fill .bl-tc-big, .bl-icard.is-on .bl-icard-v) { color: var(--br-accent-on-dark) }
+.bl-deck[data-style="d"] .bl-sl--dark .bl-icard.is-on .bl-icard-i { box-shadow: inset 0 0 0 .1rem var(--br-on-dark-2) }
+/* 밝은 채움(호박 · 흰 칩) 위 글자 — 짙은 면색 */
+.bl-deck[data-style="d"] .bl-sl--dark :is(.bl-conf--fixed, .bl-note-tag, .bl-nband .bl-num, .bl-tabs > button[aria-selected="true"] .bl-num),
+.bl-deck[data-style="d"] .bl-sl--dark .bl-bd .bl-nband mark { color: var(--br-dark) }
+.bl-deck[data-style="d"] .bl-sl--dark { background: var(--br-dark) }
+.bl-deck[data-style="d"] .bl-sl--dark::before {
+  content: "";
+  background: radial-gradient(70% 70% at 8% -10%, color-mix(in srgb, var(--br-accent-on-dark) 16%, transparent), transparent 70%)
+}
+.bl-deck[data-style="d"] :is(.bl-sl--cover, .bl-sl--chapter, .bl-sl--apxdiv)::before {
+  background:
+    radial-gradient(60% 75% at 12% 8%, color-mix(in srgb, var(--br-accent-on-dark) 34%, transparent), transparent 70%),
+    radial-gradient(40% 50% at 92% 96%, color-mix(in srgb, var(--br-cobalt) 30%, transparent), transparent 70%)
+}
+.bl-deck[data-style="d"] .bl-sl--closing::before {
+  background: radial-gradient(55% 60% at 50% 112%, color-mix(in srgb, var(--br-accent-on-dark) 42%, transparent), transparent 72%)
+}
+.bl-deck[data-style="d"] .bl-code { border: 1px solid var(--br-dark-line); background: color-mix(in srgb, var(--br-on-dark) 4%, transparent); color: var(--br-on-dark) }
+.bl-deck[data-style="d"] .bl-code b { color: var(--br-accent-on-dark) }
+.bl-deck[data-style="d"] .bl-sl--dark .bl-pg { color: var(--br-on-dark-2) }
+/* 패턴첩 장(밝은 지면 그대로) — 머리 탭은 짙은 알약 */
+.bl-deck[data-style="d"] .bl-sl:not(.bl-sl--dark) .bl-code { background: var(--br-dark); border-color: var(--br-dark) }
+.bl-deck[data-style="d"] .bl-title { color: var(--br-on-dark) }
+.bl-deck[data-style="d"] .bl-sl--dark .bl-title :is(em, mark, b, strong) {
+  background: linear-gradient(90deg, var(--br-on-dark) 0%, var(--br-accent-on-dark) 70%); -webkit-background-clip: text; background-clip: text; color: transparent
+}
+.bl-deck[data-style="d"] .bl-lede strong { color: var(--br-on-dark) }
+.bl-deck[data-style="d"] .bl-card {
+  border: 1px solid var(--br-dark-line); border-radius: var(--bl-r-l); background: color-mix(in srgb, var(--br-on-dark) 3%, transparent)
+}
+.bl-deck[data-style="d"] .bl-concl { background: color-mix(in srgb, var(--br-accent-on-dark) 10%, transparent); border-left-color: var(--br-accent-on-dark); border-radius: var(--bl-r-m) }
+.bl-deck[data-style="d"] .bl-concl b { color: var(--br-accent-on-dark) }
+/* 표지 */
+.bl-deck[data-style="d"] .bl-sl--cover .bl-cover-k { border: 1px solid var(--br-dark-line); background: color-mix(in srgb, var(--br-on-dark) 5%, transparent); color: var(--br-on-dark) }
+.bl-deck[data-style="d"] .bl-sl--cover .bl-cover-one { color: var(--br-on-dark-2) }
+.bl-deck[data-style="d"] .bl-sl--cover .bl-cover-one b { color: var(--br-on-dark) }
+/* 보고 순서 — 1px 테두리 판 안의 목록 */
+.bl-deck[data-style="d"] .bl-sl--agenda .bl-title em { color: var(--br-on-dark-2) }
+.bl-deck[data-style="d"] .bl-sl--agenda .bl-agenda {
+  border: 1px solid var(--br-dark-line); border-radius: 1.6rem; padding: .6rem 3rem; background: color-mix(in srgb, var(--br-on-dark) 3%, transparent)
+}
+.bl-deck[data-style="d"] .bl-sl--agenda .bl-agenda > li { border-bottom-color: var(--br-dark-line) }
+.bl-deck[data-style="d"] .bl-sl--agenda .bl-agenda > li:last-child { border-bottom: 0 }
+.bl-deck[data-style="d"] .bl-sl--agenda .bl-agenda > li > b { font: 500 2.4rem/1 var(--bl-font-mono); color: var(--br-on-dark-2); padding: 0 }
+.bl-deck[data-style="d"] .bl-sl--agenda .bl-agenda > li:first-child > b { color: var(--br-accent-on-dark) }
+.bl-deck[data-style="d"] .bl-sl--agenda .bl-agenda > li > h3 { color: var(--br-on-dark) }
+.bl-deck[data-style="d"] .bl-sl--agenda .bl-agenda > li > span { color: var(--br-on-dark-2) }
+/* 간지 — 번호 그라데이션 글자 */
+.bl-deck[data-style="d"] .bl-sl--chapter .bl-chapter-no {
+  background: linear-gradient(180deg, var(--br-on-dark) 20%, var(--br-accent-on-dark)); -webkit-background-clip: text; background-clip: text; color: transparent
+}
+.bl-deck[data-style="d"] .bl-sl--closing .bl-fin-mk {
+  background: linear-gradient(90deg, var(--br-on-dark), var(--br-accent-on-dark)); -webkit-background-clip: text; background-clip: text; color: transparent
+}
+.bl-deck[data-style="d"] .bl-sl--closing .bl-fin-ty { background: color-mix(in srgb, var(--br-on-dark) 6%, transparent); color: var(--br-on-dark); border: 1px solid var(--br-dark-line) }
+
+
+/* ── 모노형(m) ─────────────────────────────────────────────────────────── */
+.bl-deck[data-style="m"] .bl-sl--dark { background: var(--br-dark) }
+.bl-deck[data-style="m"] :is(.bl-sl--chapter, .bl-sl--apxdiv, .bl-sl--closing)::before {
+  content: "";
+  background: radial-gradient(45% 60% at 82% 70%, color-mix(in srgb, var(--br-cobalt) 34%, transparent), transparent 70%),
+              radial-gradient(35% 45% at 92% 30%, color-mix(in srgb, var(--br-cyan) 16%, transparent), transparent 70%)
+}
+.bl-deck[data-style="m"] .bl-sl--closing::before {
+  background: radial-gradient(40% 55% at 50% 50%, color-mix(in srgb, var(--br-cobalt) 30%, transparent), transparent 72%)
+}
+/* 표지 — 오른쪽 색 번짐 하나 */
+.bl-deck[data-style="m"] .bl-sl--cover::before {
+  content: ""; inset: auto; right: -14%; top: -18%; width: 64%; aspect-ratio: 1; border-radius: 50%;
+  background: conic-gradient(from 210deg, var(--br-deep), var(--br-cobalt), var(--br-data-3), var(--br-cyan), var(--br-deep));
+  filter: blur(6rem); opacity: .78
+}
+.bl-deck[data-style="m"] .bl-code { background: var(--br-text); color: var(--br-on-dark) }
+.bl-deck[data-style="m"] .bl-code b { color: var(--br-on-dark-2) }
+.bl-deck[data-style="m"] .bl-sl--dark .bl-code { background: var(--br-on-dark); color: var(--br-text) }
+.bl-deck[data-style="m"] .bl-sl--dark .bl-code b { color: var(--br-text-2) }
+.bl-deck[data-style="m"] .bl-pg { color: var(--br-text) }
+.bl-deck[data-style="m"] .bl-sl--dark .bl-pg { color: var(--br-on-dark) }
+/* 제목 — 회색 본문 + 검정 핵심구 */
+.bl-deck[data-style="m"] .bl-sl:not(.bl-sl--dark):not(.bl-sl--cover):not(.bl-sl--agenda) .bl-title:has(em, mark, b, strong) { color: var(--br-text-3-hi); font-weight: 600 }
+.bl-deck[data-style="m"] .bl-title :is(em, mark, b, strong) { color: var(--br-text) }
+.bl-deck[data-style="m"] .bl-sl--dark .bl-title :is(em, mark, b, strong) { color: var(--br-on-dark) }
+.bl-deck[data-style="m"] .bl-card { border: .12rem solid var(--br-text); border-radius: var(--bl-r-l) }
+.bl-deck[data-style="m"] .bl-sl--dark .bl-card { border-color: var(--br-dark-line) }
+.bl-deck[data-style="m"] .bl-concl { background: var(--br-text); color: var(--br-on-dark); border-left: 0; border-radius: var(--bl-r-pill); padding-left: 2.4rem }
+.bl-deck[data-style="m"] .bl-concl b { color: var(--br-accent-on-dark) }
+/* 표지 */
+.bl-deck[data-style="m"] .bl-sl--cover .bl-cover-k { background: var(--br-text); color: var(--br-on-dark) }
+.bl-deck[data-style="m"] .bl-sl--cover .bl-cover-k b { color: var(--br-on-dark) }
+.bl-deck[data-style="m"] .bl-sl--cover .bl-title { color: var(--br-text) }
+.bl-deck[data-style="m"] .bl-sl--cover .bl-cover-one { color: var(--br-text-2) }
+.bl-deck[data-style="m"] .bl-sl--cover .bl-cover-one b { color: var(--br-text) }
+/* 보고 순서 — 검정 원 번호 */
+.bl-deck[data-style="m"] .bl-sl--agenda .bl-agenda > li > b {
+  width: 4.4rem; height: 4.4rem; padding: 0; border-radius: 50%; display: grid; place-items: center;
+  font: 800 1.7rem/1 var(--br-font-kr); background: var(--br-text); color: var(--br-on-dark)
+}
+.bl-deck[data-style="m"] .bl-sl--agenda .bl-agenda > li.is-apx > b { background: var(--br-card); color: var(--br-text); border: .16rem solid var(--br-text) }
+.bl-deck[data-style="m"] .bl-sl--agenda .bl-agenda:has(> li:nth-child(6)) > li > b { width: 3.4rem; height: 3.4rem; font-size: 1.4rem }
+.bl-deck[data-style="m"] .bl-sl--closing .bl-fin-ty { color: var(--br-text) }
+
+/* 인쇄(PDF) — 그라데이션 글자는 PDF 에서 글자 둘레에 상자 이음매가 남는다. 인쇄에서는 한 색으로 */
+@media print {
+  .bl-deck[data-style="d"] .bl-sl--dark .bl-title :is(em, mark, b, strong),
+  .bl-deck[data-style="d"] .bl-sl--closing .bl-fin-mk { background: none; color: var(--br-accent-on-dark) }
+  .bl-deck[data-style="d"] .bl-sl--chapter .bl-chapter-no { background: none; color: var(--br-on-dark) }
+}

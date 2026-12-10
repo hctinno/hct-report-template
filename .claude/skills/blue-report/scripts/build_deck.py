@@ -140,7 +140,8 @@ def title_of(inner):
     return plain(m.group(1)) if m else ""
 
 
-STYLES = ("h", "a")
+STYLES = ("h", "a", "d", "m")
+NEW = ("d", "m")   # 2026-12 확장 — 다크 · 모노(HTML · PDF 만, PowerPoint 는 h · a)
 RETIRED = {"c": "C 혼합형은 v1.60.0 에서 뺐다", "b": "B 에디토리얼형은 쓰지 않기로 했다"}
 STYLE = "h"     # main() 이 조립 목록 style · --style 로 정한다. 없으면 h(기본)
 
@@ -167,6 +168,8 @@ def wrap(classes, attrs, code, name, inner, apx=False):
     A 는 밝은 장의 띠가 짙어 머리띠 마크 data-on="dark" · 워터마크 "light",
     어두운 장은 그 반대다(마크가 앉는 곳은 지면이 아니라 띠다).
     H 는 띠가 지면색이라 마크도 지면과 같은 쪽이다."""
+    if STYLE == "d" and "bl-sl--dark" not in classes and "xf" not in classes:
+        classes = list(classes) + ["bl-sl--dark"]      # D — 모든 장이 어두운 지면(패턴첩 장 .xf 는 자체 밝은 팔레트라 그대로)
     dark = "bl-sl--dark" in classes
     # H — 마크와 워터마크는 오른쪽 위 · 아래에 앉는다. 오른쪽 패널 장(표지)은 둘 다 짙은 패널 위다
     on_dark = dark or panel_side(classes) == "r"
@@ -203,22 +206,24 @@ def cover_slide(c, title):
     inner = (f'\n    <div class="bl-bd bl-bd--center">{kick}\n      <h1 class="bl-title">{c.get("title", title)}{tag}</h1>'
              f'{msg}\n    </div>{sig}\n')
     n = c.get("notes", "표지에서는 제목과 시점만 말한다. 목차는 다음 장에서 짚는다.")
-    cls = ["bl-sl--cover", "bl-sl--panel"] if STYLE == "h" else ["bl-sl--dark", "bl-sl--cover"]
+    cls = (["bl-sl--cover", "bl-sl--panel"] if STYLE == "h" else
+           ["bl-sl--cover"] if STYLE == "m" else            # M 표지는 흰 지면 + 색 번짐
+           ["bl-sl--dark", "bl-sl--cover"])
     return wrap(cls, {"data-notes": n},
                 c.get("date", "") or "보고", c.get("org", "") or plain(title), inner)
 
 
 def agenda_slide(chapters, apx_names, plan):
-    names = " · ".join(ch["name"] for ch in chapters)
+    names = "\u00a0· ".join(ch["name"] for ch in chapters)   # 줄이 「·」로 시작하지 않게 — 가운뎃점 앞은 붙인다
     rows = "".join(f'\n        <li><b>{k}</b><h3>{ch["name"]}</h3><span>{ch.get("lede", "")}</span></li>'
                    for k, ch in enumerate(chapters, 1))
     if apx_names:
         rows += f'\n        <li class="is-apx"><b>+</b><h3>부록</h3><span>{" · ".join(apx_names)}</span></li>'
     # H — 왼쪽 좁은 사선 패널에 「보고 순서」와 장 이름 줄, 오른쪽에 큰 번호 목록(간지와 같은 언어). A 는 한 줄 제목
-    title = f'보고 순서<em>{names}</em>' if STYLE == "h" else f'보고 순서 — <em>{names}</em>'
+    title = f'보고 순서 — <em>{names}</em>' if STYLE == "a" else f'보고 순서<em>{names}</em>'
     inner = (f'\n    <div class="bl-bd">\n      <h2 class="bl-title">{title}</h2>'
              f'\n      <ol class="bl-agenda">{rows}\n      </ol>\n    </div>\n')
-    cls = ["bl-sl--agenda", "bl-sl--panel-l"] if STYLE == "h" else []
+    cls = ["bl-sl--agenda", "bl-sl--panel-l"] if STYLE == "h" else ["bl-sl--agenda"] if STYLE in NEW else []
     return wrap(cls, {"data-notes": plan.get("agenda_notes", "장 이름만 읽고 넘어간다. 결정이 필요한 장에 시간을 남긴다.")},
                 "00", "보고 순서", inner)
 
@@ -249,7 +254,7 @@ def chapter_slide(k, ch, chapters, rows):
       <ol class="bl-chapter-nav" aria-label="장 진행">{nav}</ol>
     </div>
 '''
-    cls = ["bl-sl--chapter"] + {"a": [], "h": ["bl-sl--panel-l"]}[STYLE]
+    cls = ["bl-sl--chapter"] + {"a": [], "h": ["bl-sl--panel-l"]}.get(STYLE, ["bl-sl--dark"])
     return wrap(cls, {"data-notes": ch.get(
         "notes", "장 간지는 제목과 오른쪽 목록만 읽고 넘어간다. 아래 칸이 지금 몇째 장인지 알려 준다.")},
         f"CH {k:02d}", ch["name"], inner)
@@ -265,7 +270,7 @@ def closing_slide(c, code):
       {f'<p class="bl-fin-sig">{c["sign"]}</p>' if c.get("sign") else ""}
     </div>
 '''
-    cls = {"a": [], "h": ["bl-sl--closing"]}[STYLE]   # H 마무리는 밝은 지면 가운데 메시지 · 두 줄 선(패널 없음)
+    cls = {"a": [], "h": ["bl-sl--closing"]}.get(STYLE, ["bl-sl--closing", "bl-sl--dark"])   # H 마무리는 밝은 지면 가운데 메시지 · 두 줄 선(패널 없음)
     return wrap(cls, {"data-notes": c.get("notes", "마지막 한 문장만 남기고 끝낸다. 질문을 받는다.")},
                 code, "마무리", inner)
 
@@ -274,7 +279,8 @@ def apxdiv_slide(names):
     sub = " · ".join(names)
     inner = (f'\n    <div class="bl-bd bl-apxdiv">\n      <b aria-hidden="true">+</b>\n'
              f'      <div><h2 class="bl-title">부록</h2><p class="bl-lede">{sub}</p></div>\n    </div>\n')
-    return wrap(["bl-sl--apxdiv", "bl-sl--panel-l"] if STYLE == "h" else ["bl-sl--dark", "bl-sl--apxdiv"],
+    return wrap(["bl-sl--apxdiv", "bl-sl--panel-l"] if STYLE == "h"
+                else ["bl-sl--dark", "bl-sl--apxdiv"],
                 {"data-notes": "여기부터 부록이다. 질문이 나올 때만 연다. a 를 누르고 부록 쪽번호를 치면 바로 간다."},
                 "부록", sub, inner)
 
@@ -431,7 +437,7 @@ class Deck:
                  '<link rel="stylesheet" href="blue-live.css">',
                  '<link rel="stylesheet" href="blue-pattern.css">']
         if STYLE != "a":
-            links.append('<link rel="stylesheet" href="blue-style.css">')   # c · h
+            links.append('<link rel="stylesheet" href="blue-style.css">')   # h · d · m
         evjson = json.dumps(self.ev, ensure_ascii=False, indent=1).replace("</", "<\\/")
         hud = HUD
         style_attr = "" if STYLE == "a" else f' data-style="{STYLE}"'
@@ -522,7 +528,7 @@ def main():
     ap.add_argument("-o", "--out", required=True, help="출력 HTML")
     ap.add_argument("--brand", help="brand.json — 주면 로고 · 워터마크까지 입힌다")
     ap.add_argument("--single-file", action="store_true", help="CSS · 폰트 · 뷰어를 한 파일에")
-    ap.add_argument("--style", help="시각 스타일 — 조립 목록의 style 보다 앞선다 (h 사선 패널 · 기본 / a 프레임)")
+    ap.add_argument("--style", help="시각 스타일 — 조립 목록의 style 보다 앞선다 (h 기본형 · 사선 패널 / a 프레임형 / d 다크형 · m 모노형 — 둘은 HTML · PDF 만)")
     ap.add_argument("--no-fit", action="store_true",
                     help="자동 밀도 · 배치 보정을 끈다(기본은 켬 — 브라우저로 그려 보고 장마다 data-fit 을 박는다)")
     ap.add_argument("--pptx", help="같은 내용을 PowerPoint 로도 — 출력 .pptx 경로(--brand 필요). deck_to_pptx.py 를 부른다")
@@ -534,10 +540,12 @@ def main():
     global STYLE
     STYLE = (a.style or str(plan.get("style", "h"))).lower()
     if STYLE in RETIRED:
-        die(f"style: {STYLE} — {RETIRED[STYLE]}. deck.yaml 의 style 을 h(사선 패널 · 기본) 또는 a(프레임)로 바꾼다 "
+        die(f"style: {STYLE} — {RETIRED[STYLE]}. deck.yaml 의 style 을 h(기본형) · a(프레임형) · d(다크형) · m(모노형) 중 하나로 바꾼다 "
             f"(지우면 h). 본문 HTML 은 그대로 쓴다")
     if STYLE not in STYLES:
         die(f"style 은 {' · '.join(STYLES)} 중 하나다 — 받은 값: {STYLE}")
+    if a.pptx and STYLE in NEW:
+        die(f"style: {STYLE}({ {'d': '다크형', 'm': '모노형'}[STYLE] }) 는 아직 HTML · PDF 만 — PowerPoint 판은 기본형(h) · 프레임형(a)으로 만든다(--style h). 본문 HTML 은 같다")
     deck = Deck(plan, os.path.dirname(os.path.abspath(a.plan)))
     html = deck.html()
     if not deck.pattern:

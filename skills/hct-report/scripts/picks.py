@@ -9,7 +9,7 @@
   purpose   hct.py 목적(present · document · board · external)
   kind      hct.py new --kind 값(발표 덱은 deck). kinds 가 있으면 그 첫 값이 기본
   kinds     한 카드 안에서 다시 고르는 종류(선택) — [{"kind", "name"}]. 짜임이 같고 내용 구성만 다른 양식을 묶는다
-  style     발표 덱만 — h(기본) · a
+  style     발표 덱만 — 내부 코드 h(기본형) · a(프레임형) · d(다크형) · m(모노형). 화면에는 name 만 보이고 코드는 결과 JSON · 명령에만 실린다
   name      카드 제목
   badge     카드 표식(없으면 빈 문자열)
   summary   한 줄 설명
@@ -28,16 +28,29 @@ GROUPS = ["발표 보고", "문서 보고", "현황 관리"]
 
 PICKS = [
     {"id": "deck-h", "group": "발표 보고", "purpose": "present", "kind": "deck", "style": "h",
-     "name": "발표 덱 · H 사선 패널형", "badge": "기본",
+     "name": "발표 덱 · 기본형", "badge": "기본",
      "summary": "깊은 코발트 사선 패널 · 머리 탭 · 큰 수치. 가장 많이 쓰는 기본 발표 양식",
      "fits": "경영 보고, 사업계획, 월간·주간 보고, 제안, 프로젝트 보고",
      "pages": "8~20장", "formats": ["html", "pdf", "pptx"], "default": ["html", "pdf"],
      "shots": [1, 3, 7, 10]},
     {"id": "deck-a", "group": "발표 보고", "purpose": "present", "kind": "deck", "style": "a",
-     "name": "발표 덱 · A 프레임형", "badge": "",
+     "name": "발표 덱 · 프레임형", "badge": "",
      "summary": "얇은 프레임과 밝은 지면. 차분하고 정돈된 인상의 발표 양식",
      "fits": "교육, 설명회, 기술 검토, 내부 공유",
      "pages": "8~20장", "formats": ["html", "pdf", "pptx"], "default": ["html", "pdf"],
+     "shots": [1, 3, 7, 10]},
+    # 다크형 · 모노형 — HTML · PDF 만(PowerPoint 판은 아직 없다 — build_deck.py 가 --pptx 를 거절한다)
+    {"id": "deck-d", "group": "발표 보고", "purpose": "present", "kind": "deck", "style": "d",
+     "name": "발표 덱 · 다크형", "badge": "",
+     "summary": "모든 장이 어두운 지면 · 옅은 빛 번짐 · 테두리 판. 어두운 회의실 화면에 맞춘 발표 양식(PowerPoint 없음)",
+     "fits": "기술 보고, 개발 · 연구 공유, 화면 발표, 시연",
+     "pages": "8~20장", "formats": ["html", "pdf"], "default": ["html", "pdf"],
+     "shots": [1, 3, 7, 10]},
+    {"id": "deck-m", "group": "발표 보고", "purpose": "present", "kind": "deck", "style": "m",
+     "name": "발표 덱 · 모노형", "badge": "",
+     "summary": "흑백 두 색 · 검정 알약 · 원 번호. 군더더기 없는 깔끔한 발표 양식(PowerPoint 없음)",
+     "fits": "사내 공유, 주간 보고, 내부 검토, 회의 자료",
+     "pages": "8~20장", "formats": ["html", "pdf"], "default": ["html", "pdf"],
      "shots": [1, 3, 7, 10]},
     {"id": "doc-report", "group": "문서 보고", "purpose": "document", "kind": "report",
      "name": "사내 보고서 (A4)", "badge": "",

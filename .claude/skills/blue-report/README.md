@@ -30,7 +30,7 @@ blue-report/
 │  ├─ live-standard.html       기준 덱 15장 — 새 보고서의 출발점
 │  ├─ live-patterns.html       패턴첩 63장 + 응용 견본 — 디자인 언어 용례(내용은 가상)
 │  ├─ blue-pattern.css         패턴 장(.xf) 본문 CSS — 패턴첩 장을 쓰는 덱이 함께 부른다
-│  ├─ blue-style.css           시각 스타일 H(사선 패널 · 기본) — A 는 blue-live.css 그대로
+│  ├─ blue-style.css           시각 스타일 기본형(h) · 다크형(d) · 모노형(m) — 프레임형(a)은 blue-live.css 그대로
 │  ├─ live-catalog.html        라이브 부품 카탈로그 52장 — 그대로 · 고쳐 · 참고해 쓴다
 │  ├─ archive/                 보관 양식 — 고정 지면 덱 12종(PPTX 원본) · A4 4종 · 보드 4종 · 브리핑 · FCC/KC
 │  ├─ LICENSE-Lucide.txt       아이콘 저작권 고지 (ISC · MIT)
@@ -55,7 +55,7 @@ blue-report/
 │  ├─ content.js               용도별 덱 11종의 내용
 │  └─ build.js                 실행 진입점
 └─ scripts/
-   ├─ build_deck.py            발표 덱 조립 — 본문만 쓴 장 + 조립 목록 → 틀 · 표지 · 목차 · 간지까지 붙인 덱 (--style h|a)
+   ├─ build_deck.py            발표 덱 조립 — 본문만 쓴 장 + 조립 목록 → 틀 · 표지 · 목차 · 간지까지 붙인 덱 (--style h|a|d|m)
    │                            · 다 만든 뒤 자동 밀도 · 배치(data-fit)를 박는다(--no-fit 로 끔)
    ├─ layout_fit.py            본문 균형 측정 · 자동 밀도 보정 — build_deck · check_live 31번이 같이 쓴다
    ├─ hct_api.py               외부 프로그램용 실행 규격 — hct.py version · capabilities · generate · validate · export (JSON)
