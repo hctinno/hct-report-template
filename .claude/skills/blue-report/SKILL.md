@@ -44,7 +44,7 @@ A 프레임형(C 혼합형은 v1.60.0 에서 뺐다). 본문 HTML 은 같다(`DE
 ## 2-0. 양식 선택판 — 요청에서 양식이 읽히지 않을 때
 
 요청에서 양식이 읽히지 않으면(「보고서 만들어줘」처럼) 임의로 고르지 말고 **선택판**을 띄운다. 사용자 PC 브라우저에
-실제 견본 미리보기 카드(발표 덱 H · A, A4 6종, 관리보드, FCC/KC 3종)가 뜨고, 양식 하나와 제목 · 보고 대상 · 분량 ·
+실제 견본 미리보기 카드 7장(발표 덱 H · A, A4 사내 보고서 · 회의록 · 긴 문서(계획서 · 규정 · 매뉴얼) · 공지, 관리보드)이 뜨고, 양식 하나와 제목 · 보고 대상 · 분량 ·
 출력 형식 · 메모를 받는다. 로컬 `127.0.0.1` 에서만 돈다.
 
 ```bash
@@ -52,11 +52,11 @@ python3 <스킬>/scripts/hct.py pick --start                          # 창을 �
 python3 <스킬>/scripts/hct.py pick --result <resultFile> --wait 60  # status 가 waiting 이 아닐 때까지 되풀이
 ```
 
-- `selected` → `selection` 의 양식 · 스타일 · 형식과 `next` 명령(`hct.py new …` → 내용 쓰기 → `hct.py build … --formats …`)을 따른다.
+- `selected` → `selection` 의 양식 · 종류(`kind` — 긴 문서는 plan · policy · manual 중 고른 것) · 스타일 · 형식과 `next` 명령(`hct.py new …` → 내용 쓰기 → `hct.py build … --formats …`)을 따른다.
   title · memo · audience · length 는 본문을 쓸 때의 입력이다. 발표 덱 A 는 `hct.py new present <폴더> --style a`.
 - `no-display`(원격 · 클라우드 세션처럼 사용자 화면이 없는 곳) → `hct.py pick --list` 의 목록으로 선택지 질문 도구(AskUserQuestion)를 쓴다.
 - `cancelled` · `expired` → 글로 묻는다. 사용자가 「[보고서 양식 선택]」 요약을 붙여 넣으면 그것을 결과로 쓴다.
-- 양식 목록의 기준은 `scripts/picks.py` 하나다. 미리보기 이미지는 `scripts/build_picker.py`(저장소)가 실제 견본을 렌더해 만든다.
+- 보관 양식(FCC/KC 등)은 선택판에 없다 — 이름을 짚을 때만 쓴다(「2-1」). 양식 목록의 기준은 `scripts/picks.py` 하나다. 미리보기 이미지는 `scripts/build_picker.py`(저장소)가 실제 견본을 렌더해 만든다.
 
 ## 2-1. 보관 양식 — 이름을 짚거나 PowerPoint 가 꼭 필요할 때만
 

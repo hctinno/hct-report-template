@@ -7,7 +7,7 @@
     python3 scripts/build_picker.py --only deck-a  # 그 양식만 다시 찍는다
 
 기준은 `.claude/skills/blue-report/scripts/picks.py` 하나다. 여기서 만드는 것은 둘이다.
-  · assets/picker/img/<id>-<n>.webp — 그 양식의 실제 견본을 엔진으로 조립 · 렌더해 찍은 쪽(가로 960px)
+  · assets/picker/img/<id>-<n>.webp — 그 양식의 실제 견본을 엔진으로 조립 · 렌더해 찍은 쪽(가로 960px · 조작판 숨김)
   · assets/picker/index.html 안 <script id="hct-catalog"> — 카드 목록(JSON)
 선택창 HTML 의 나머지(화면 · 동작)는 사람이 고치는 원본이다. 목록 블록만 이 스크립트가 덮는다.
 """
@@ -95,23 +95,55 @@ def shoot_deck(pick, tmp):
     return out
 
 
-def shoot_other(pick, tmp):
-    """문서 · 보드 · 대외 제출 — hct.py new · build 로 만든 HTML 을 검사기의 --shots 로 찍는다."""
+def build_html(purpose, kind, tmp):
+    """hct.py new · build 로 그 종류의 견본 HTML 을 만든다(검사 생략 — 견본은 verify_repo 가 따로 본다)."""
     hct = os.path.join(SCRIPTS, "hct.py")
-    work = os.path.join(tmp, "src")
-    run([sys.executable, hct, "new", pick["purpose"], work, "--kind", pick["kind"]], "뼈대")
-    run([sys.executable, hct, "build", work, "--formats", "html", "--no-check", "-o", tmp, "--name", "doc"], "조립")
-    html = os.path.join(tmp, "doc.html")
-    shots = os.path.join(tmp, "shots")
-    checker = "check_board.py" if pick["purpose"] == "board" else "check_doc.py"
-    subprocess.run([sys.executable, os.path.join(SCRIPTS, checker), html, "--shots", shots],
-                   capture_output=True, text=True, encoding="utf-8", errors="replace")
-    files = sorted(glob.glob(os.path.join(shots, "*.png")))
-    if not files:
-        sys.exit(f"[실패] {pick['id']} — 화면을 찍지 못했다(브라우저 확인)")
-    if pick["purpose"] == "board":
-        return [(files[0], 16 / 10)]
-    return [(files[k - 1], None) for k in pick["shots"] if k <= len(files)]
+    work = os.path.join(tmp, f"src-{kind}")
+    run([sys.executable, hct, "new", purpose, work, "--kind", kind], "뼈대")
+    run([sys.executable, hct, "build", work, "--formats", "html", "--no-check", "-o", tmp, "--name", kind], "조립")
+    return os.path.join(tmp, kind + ".html")
+
+
+def shoot_other(pick, tmp):
+    """문서 · 보드 — 견본을 만들어 쪽(.bd-page)마다 찍는다. 문서 뷰어 조작 막대(#bd-hud)는 숨긴다.
+    shots 가 [종류, 쪽] 이면 종류마다 따로 만든다 — 한 카드에 묶은 양식의 대표 쪽을 하나씩 보인다."""
+    sys.path.insert(0, SCRIPTS)
+    from ensure_deps import need_browser
+    from playwright.sync_api import sync_playwright
+    want = [(s[0], s[1]) if isinstance(s, list) else (pick["kind"], s) for s in pick["shots"]]
+    pages = {}
+    out = []
+    with sync_playwright() as pw:
+        br = pw.chromium.launch(executable_path=need_browser())
+        built = {}
+        for kind, k in want:
+            if kind not in built:
+                built[kind] = build_html(pick["purpose"], kind, tmp)
+            html = built[kind]
+            if pick["purpose"] == "board":
+                pg = br.new_page(viewport={"width": 1440, "height": 900})
+                pg.goto(Path(html).resolve().as_uri())
+                pg.wait_for_timeout(900)
+                png = os.path.join(tmp, f"{kind}-board.png")
+                pg.screenshot(path=png, full_page=False)
+                out.append((png, None))
+                pg.close()
+                continue
+            if kind not in pages:
+                pg = br.new_page(viewport={"width": 1000, "height": 1300})
+                pg.goto(Path(html).resolve().as_uri())
+                pg.wait_for_timeout(1200)        # 뷰어가 쪽을 나누고 쪽번호를 채울 때까지
+                pg.add_style_tag(content="#bd-hud{display:none!important}")
+                pg.wait_for_timeout(100)
+                pages[kind] = (pg, pg.query_selector_all(".bd-page"))
+            pg, els = pages[kind]
+            if k > len(els):
+                sys.exit(f"[실패] {pick['id']} — {kind} 는 {len(els)}쪽인데 {k}쪽을 찍으라고 했다(picks.py shots)")
+            png = os.path.join(tmp, f"{kind}-{k:02d}.png")
+            els[k - 1].screenshot(path=png)
+            out.append((png, None))
+        br.close()
+    return out
 
 
 def copy_logos():
@@ -145,8 +177,7 @@ def check():
         fails.append("index.html 목록이 picks.py 와 다르다 — python3 scripts/build_picker.py --list-only")
     want = set()
     for p in P.PICKS:
-        n = len(p["shots"]) if p["purpose"] != "board" else 1
-        for i in range(1, n + 1):
+        for i in range(1, len(p["shots"]) + 1):
             want.add(f"{p['id']}-{i}.webp")
     have = {os.path.basename(f) for f in glob.glob(os.path.join(IMG, "*.webp"))}
     if want - have:

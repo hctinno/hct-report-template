@@ -1531,7 +1531,8 @@ def check_picker(log):
             if broken:
                 errs.append(f"깨진 그림 {broken}개")
             if w == 1440:
-                pg.click('article[data-id="doc-minutes"] .pick')
+                pg.click('article[data-id="doc-long"] .pick')
+                pg.select_option("#f-kind", "policy")
                 pg.fill("#f-title", "주간 회의")
                 pg.click("#saveBtn")
                 pg.wait_for_timeout(600)
@@ -1539,8 +1540,9 @@ def check_picker(log):
         br.close()
     res = _json.loads(run([sys.executable, hct, "pick", "--result", st["resultFile"], "--wait", "10"]).stdout)
     sel = res.get("selection") or {}
-    ok = res.get("status") == "selected" and sel.get("id") == "doc-minutes" and sel.get("title") == "주간 회의"
-    msg = f"{tail} · 띄워 고르기 {'→ ' + sel.get('id', '?') if ok else '실패 ' + res.get('status', '?')}"
+    ok = (res.get("status") == "selected" and sel.get("id") == "doc-long" and sel.get("kind") == "policy"
+          and sel.get("title") == "주간 회의" and "--kind policy" in " ".join(res.get("next") or []))
+    msg = f"{tail} · 띄워 고르기 {'→ ' + sel.get('id', '?') + '(' + sel.get('kind', '?') + ')' if ok else '실패 ' + res.get('status', '?')}"
     if wide:
         msg += f" · 가로 넘침 {wide}"
     if errs:

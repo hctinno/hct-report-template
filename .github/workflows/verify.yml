@@ -183,7 +183,7 @@ jobs:
           $u = Run 'unsupported' @('generate', '--input', 'examples/integration/request-unsupported.json', '--output', $out) 2
           # 양식 선택판 — 창을 띄운 채 돌아오고(--start · 따로 도는 서버), 저장 요청을 보내 결과를 읽는다
           $l = Run 'pick-list' @('pick', '--list') 0
-          if ($l.picks.Count -lt 10) { throw '선택판 목록이 비었다' }
+          if ($l.picks.Count -lt 5) { throw '선택판 목록이 비었다' }
           $s = Run 'pick-start' @('pick', '--start', '--no-open', '--timeout', '120') 0
           if ($s.status -ne 'waiting') { throw '선택창이 뜨지 않았다' }
           $base = ($s.url -split '/picker/')[0]; $tok = ($s.url -split 't=')[1]
