@@ -352,7 +352,8 @@
 .bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--closing .bl-fin-sig { margin-top: 1.8rem; color: var(--br-on-dark-2) }
 
 /* 표지 공통 — 왼쪽 글 · 알약 눈썹 */
-.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--cover .bl-bd { align-items: flex-start; text-align: left; padding-right: 38% }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--cover .bl-bd { align-items: flex-start; text-align: left; padding-right: 38%;
+  padding-bottom: 9rem }   /* 왼쪽 아래 발표자 블록(.bl-sig) 자리 — 큰 제목 두 줄이면 한 줄 문구가 그 위로 내려와 겹쳤다 */
 .bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--cover .bl-cover-k {
   display: inline-flex; align-items: center; padding: .6rem 1.4rem; border-radius: var(--bl-r-pill); font-size: 1.5rem
 }

@@ -48,7 +48,7 @@ PICKS = [
      "shots": [1, 3, 7, 10]},
     {"id": "deck-m", "group": "발표 보고", "purpose": "present", "kind": "deck", "style": "m",
      "name": "발표 덱 · 모노형", "badge": "",
-     "summary": "흑백 두 색 · 검정 알약 · 원 번호. 군더더기 없는 깔끔한 발표 양식(PowerPoint 없음)",
+     "summary": "흑백 두 색 · 검정 알약 · 원 번호 · 표지에만 파란 빛 번짐. 군더더기 없는 깔끔한 발표 양식(PowerPoint 없음)",
      "fits": "사내 공유, 주간 보고, 내부 검토, 회의 자료",
      "pages": "8~20장", "formats": ["html", "pdf"], "default": ["html", "pdf"],
      "shots": [1, 3, 7, 10]},

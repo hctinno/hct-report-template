@@ -1,7 +1,7 @@
 {
   "id": "hct-report-template",
   "name": "HCT 보고서 템플릿",
-  "version": "1.62.0",
+  "version": "1.62.1",
   "apiVersion": "1.0",
   "compatibleApiVersions": [
     "1.0"
