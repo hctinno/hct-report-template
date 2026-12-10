@@ -272,12 +272,14 @@ def regenerate(out):
     plugin.json 의 판 · 치환된 문서를 그대로 따라야 한다. 다시 만들지 않으면 1.60.0 처럼
     공개본 점검에서 「판 어긋남」 · 「설치본이 원본과 다르다」로 실패한다."""
     eng = os.path.join(out, ".claude", "skills", "blue-report", "scripts")
-    for cmd, what in (([sys.executable, os.path.join(eng, "hct.py"), "manifest", "--write"], "manifest.json"),
+    # 양식 선택판 미리보기는 그림이라 유출 검사(글자 대조)가 보지 못한다 — 치환을 먹은 공개본 견본으로 다시 찍는다
+    for cmd, what in (([sys.executable, os.path.join(out, "scripts", "build_picker.py")], "양식 선택판 미리보기"),
+                      ([sys.executable, os.path.join(eng, "hct.py"), "manifest", "--write"], "manifest.json"),
                       ([sys.executable, os.path.join(out, "scripts", "build_hct_skill.py"), "--publish"], "skills/hct-report")):
         r = subprocess.run(cmd, cwd=out, capture_output=True, text=True)
         if r.returncode != 0:
             raise SystemExit(f"{what} 다시 만들기 실패 — {(r.stderr or r.stdout).strip()[-600:]}")
-    step("생성 파일", "manifest.json · skills/hct-report 다시 만듦")
+    step("생성 파일", "선택판 미리보기 · manifest.json · skills/hct-report 다시 만듦")
 
 
 def rebuild_dist(out):
