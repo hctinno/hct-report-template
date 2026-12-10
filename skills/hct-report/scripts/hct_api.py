@@ -83,8 +83,11 @@ def manifest():
         "capabilities": {
             "presentation": True, "document": True, "dashboard": True, "external": True,
             "autoLayout": True, "layoutValidation": True, "brandCustomization": True,
-            "speakerNotes": True, "offline": True,
+            "speakerNotes": True, "offline": True, "templatePicker": True,
         },
+        "picker": {"cli": "scripts/hct.py pick", "catalog": "scripts/hct.py pick --list",
+                   "page": "assets/picker/index.html", "previews": "assets/picker/img/<id>-<n>.webp",
+                   "note": "양식 선택판 — 호스트가 자기 화면을 쓰면 catalog 의 picks 와 previews 이미지를 그대로 쓴다"},
         "entry": {"cli": "scripts/hct.py", "python": ">=3.9"},
         "schemas": {"request": "schemas/request.schema.json", "result": "schemas/result.schema.json"},
         "runtime": {

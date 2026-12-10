@@ -14,6 +14,30 @@ claude plugin marketplace update hct-tools   # 최신판 받기
 
 ---
 
+## 1.61.0 — 2026-12-10
+
+**양식 선택판.** 「보고서 만들어줘」처럼 양식이 정해지지 않은 요청에서, 에이전트(Codex · Claude Code · Goose 등)가
+사용자 PC 브라우저에 실제 견본 미리보기 창을 띄우고 고른 결과로 보고서를 만든다.
+
+- `hct.py pick`(새) — 로컬(`127.0.0.1`) 선택창을 띄우고 고른 결과를 JSON 으로 돌려준다.
+  `--start`(창만 띄우고 바로 돌아옴) · `--result <파일> --wait 초`(결과 읽기 — 명령 시간 제한이 짧은 에이전트용) ·
+  `--list`(화면 없는 곳에서 글로 묻기용 목록) · `--no-open`. 결과에 `next`(부를 `new` · `build` 명령)가 실린다.
+  status selected · cancelled · expired · no-display, 종료 코드 0 · 1 · 4.
+  한 번 쓰는 토큰이 맞는 저장 요청만 받고, `assets/` 의 선택창 · 글꼴 · 디자인 파일만 내준다. 인터넷으로 아무것도 보내지 않는다.
+- `assets/picker/index.html`(새) — 선택창. HCT 웹 디자인 템플릿 v2.1.0 토큰 · 부품, 밝은 · 어두운 화면, 휴대폰 폭.
+  양식 카드 → 미리보기 창(쪽 넘기기) → 제목 · 보고 대상 · 분량 · 출력 형식 · 메모 → 선택 완료.
+  파일로 직접 열면 「요약 복사」로 대화창에 붙여 넣는다.
+- `scripts/picks.py`(새) — 선택판 양식 목록의 유일한 기준(발표 덱 H · A, A4 6종, 관리보드, FCC/KC 3종 — 12종).
+- `scripts/build_picker.py`(저장소 · 새) — 양식마다 실제 견본을 엔진으로 조립 · 렌더해 미리보기(webp 27장 · 약 600KB)를 만들고
+  선택창의 목록 블록을 채운다. `--check` 는 `verify_repo.py` 「양식 선택판」이 부른다.
+- `hct.py new present <폴더> --style a` — 발표 덱 A 스타일 뼈대(`deck.yaml` 에 `style: a`).
+- 스킬 지침 — `SKILL.md`(Claude Code) 「2-0 양식 선택판」, 설치본 `hct-report` 「1. 양식 고르기 — 선택판」.
+- `manifest.json` — `capabilities.templatePicker` · `picker`(목록 명령 · 미리보기 경로). 외부 프로그램은 자기 화면에 같은 목록 · 이미지를 쓸 수 있다.
+  추가만 했다 — `apiVersion` 1.0 그대로.
+- `verify_repo.py` 「양식 선택판」 — 목록 · 미리보기 대조, 선택창을 실제로 띄워 고르고 결과 JSON 확인(휴대폰 · PC 폭 가로 넘침 · 콘솔 오류 · 깨진 그림).
+
+---
+
 ## 1.60.0 — 2026-12-07
 
 **자동 밀도 · 배치 · 외부 프로그램(METIS) 연동 · C 스타일 제거.** 근거 `references/decisions/자동배치_2026-12.md`.

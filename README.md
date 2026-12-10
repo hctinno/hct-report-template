@@ -130,6 +130,20 @@ python scripts/install_blue_report_skill.py --target <프로젝트경로>   # �
 그 장들(결정 요청 · 예상 질문 · 부록 · 로드맵 …)은 기준 덱과 부품 카탈로그에 다 있다.
 전부 `.claude/skills/blue-report/assets/` 에 있다. 나머지 양식은 [보관 양식](#보관-양식)에 있다.
 
+### 양식 선택판 — 미리보기를 보고 고른다
+
+「보고서 만들어줘」처럼 양식이 정해지지 않은 요청이면, 스킬을 설치한 에이전트(Codex · Claude Code · Goose 등)가
+사용자 PC 브라우저에 **양식 선택판**을 띄운다. 실제 견본을 엔진으로 만든 미리보기 카드(발표 덱 H · A, A4 6종, 관리보드,
+FCC/KC 3종)에서 하나를 고르고 제목 · 보고 대상 · 분량 · 출력 형식 · 메모를 적어 「선택 완료」를 누르면, 에이전트가 그 양식으로 만든다.
+
+```bash
+python3 .claude/skills/blue-report/scripts/hct.py pick            # 창을 띄우고 고를 때까지 기다림 → 결과 JSON
+python3 .claude/skills/blue-report/scripts/hct.py pick --list     # 화면이 없는 곳 — 목록 JSON
+```
+
+로컬 `127.0.0.1` 에서만 돌고 인터넷으로 아무것도 보내지 않는다. 양식 목록은 `scripts/picks.py`, 미리보기는
+`python3 scripts/build_picker.py` 가 만든다. 선택창은 `assets/picker/index.html` — 파일로 직접 열어도 고를 수 있다(요약 복사).
+
 ---
 
 ## 기준 덱 · 라이브 부품 카탈로그

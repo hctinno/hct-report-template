@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>보고서 양식 선택</title>
+<link rel="icon" href="data:,">
+<!-- 양식 선택판 — `hct.py pick` 이 로컬(127.0.0.1)에서 띄운다. 서버 없이 파일로 열면 「요약 복사」로 대신한다.
+     화면 · 동작은 이 파일이 원본이다. 아래 hct-catalog 블록만 scripts/build_picker.py 가 picks.py 에서 덮어쓴다.
+     디자인은 HCT 웹 디자인 템플릿 v2.1.0(hct-web.css)의 토큰 · 부품만 쓴다 — 색을 직접 적지 않는다. -->
+<link rel="stylesheet" href="../hct-web.css">
+<style>
+@font-face { font-family: "Pretendard Variable"; src: url("../fonts/PretendardVariable.subset.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+/* 레이아웃: 머리(안내) → 묶음 필터 → 양식 카드 격자 → 아래 고정 선택 패널. 미리보기는 dialog */
+body { font-size: 0.9375rem; line-height: 1.5rem; padding: 24px max(16px, env(safe-area-inset-right)) 260px max(16px, env(safe-area-inset-left)); }
+.wrap { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.head { display: flex; flex-direction: column; gap: 10px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand img { height: 28px; width: auto; }
+.brand .logo-dark { display: none; }
+@media (prefers-color-scheme: dark) { .brand .logo-light { display: none; } .brand .logo-dark { display: block; } }
+h1 { margin: 0; font-size: 1.75rem; line-height: 2.25rem; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+.lead { margin: 0; color: var(--color-text-secondary); max-width: 70ch; }
+.steps { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; color: var(--color-text-tertiary); font-size: 0.875rem; }
+.steps b { color: var(--color-accent-text); margin-right: 4px; font-variant-numeric: tabular-nums; }
+
+.bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 0; background: var(--color-bg-canvas); border-bottom: 1px solid var(--color-border-subtle); }
+.chip { font: inherit; font-size: 0.8125rem; height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--color-border-default); background: var(--color-bg-surface); color: var(--color-text-primary); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--color-accent-solid); border-color: var(--color-accent-solid); color: var(--color-text-inverse); }
+.count { margin-left: auto; color: var(--color-text-tertiary); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+
+.group-title { margin: 8px 0 0; font-size: 1rem; font-weight: 600; color: var(--color-text-secondary); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--color-border-subtle); border-radius: 8px; background: var(--color-bg-surface); box-shadow: var(--shadow-sm); }
+.card.sel { border-color: var(--color-accent-solid); box-shadow: 0 0 0 2px var(--color-accent-solid); }
+.thumb { all: unset; position: relative; display: block; aspect-ratio: 16 / 10; background: var(--color-bg-sunken); cursor: zoom-in; overflow: hidden; }
+.thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.thumb .more { position: absolute; right: 8px; bottom: 8px; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; background: var(--color-bg-overlay); color: var(--color-text-inverse); }
+.thumb:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: -2px; }
+.body { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 14px; flex: 1; }
+.top { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.name { margin: 0; font-size: 1rem; line-height: 1.375rem; font-weight: 700; }
+.summary { margin: 0; color: var(--color-text-secondary); font-size: 0.875rem; }
+dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 0.8125rem; }
+dt { color: var(--color-text-tertiary); } dd { margin: 0; min-width: 0; }
+.acts { display: flex; gap: 8px; margin-top: auto; padding-top: 8px; }
+.acts .hct-btn { flex: 1; }
+.card.sel .pick { background: var(--color-accent-solid); color: var(--color-text-inverse); border-color: transparent; }
+
+.tray { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; background: var(--color-bg-surface); border-top: 1px solid var(--color-border-default); box-shadow: var(--shadow-lg);
+  padding: 12px max(16px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+.tray-in { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr) auto; gap: 16px; align-items: start; }
+.picked { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.lbl { font-size: 0.75rem; color: var(--color-text-tertiary); }
+.picked strong { font-size: 1rem; }
+.fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.fields label { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 0.75rem; color: var(--color-text-secondary); }
+.fields .wide { grid-column: span 2; }
+.fields .full { grid-column: 1 / -1; }
+select.hct-input { padding-right: 4px; }
+textarea.hct-input { height: auto; min-height: 36px; padding: 6px 8px; resize: vertical; font: inherit; font-size: 0.875rem; }
+.fmts { display: flex; flex-wrap: wrap; gap: 4px 12px; padding-top: 4px; color: var(--color-text-primary); font-size: 0.8125rem; }
+.fmts label { flex-direction: row; align-items: center; gap: 4px; font-size: 0.8125rem; color: var(--color-text-primary); }
+.save { display: flex; flex-direction: column; gap: 6px; min-width: 160px; }
+.status { font-size: 0.75rem; color: var(--color-text-tertiary); max-width: 24ch; }
+.status.err { color: var(--color-danger-text); }
+
+dialog { border: 0; padding: 0; width: min(1100px, calc(100vw - 32px)); max-height: calc(100vh - 32px); background: transparent; }
+dialog::backdrop { background: var(--color-bg-overlay); }
+.viewer { display: flex; flex-direction: column; max-height: calc(100vh - 32px); }
+.viewer .hct-modal__body { overflow: auto; display: flex; flex-direction: column; gap: 12px; }
+.stage { position: relative; background: var(--color-bg-sunken); border-radius: 6px; display: grid; place-items: center; min-height: 240px; }
+.stage img { max-width: 100%; max-height: calc(100vh - 260px); object-fit: contain; display: block; }
+.strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.strip button { all: unset; flex: 0 0 auto; width: 120px; aspect-ratio: 16 / 10; border: 2px solid transparent; border-radius: 4px; overflow: hidden; background: var(--color-bg-sunken); cursor: pointer; }
+.strip button[aria-current="true"] { border-color: var(--color-accent-solid); }
+.strip img { width: 100%; height: 100%; object-fit: contain; }
+.viewer-foot { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+.viewer-foot p { margin: 0; color: var(--color-text-secondary); font-size: 0.875rem; }
+
+.done { max-width: 560px; margin: 12vh auto 0; text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.done h1 { font-size: 1.5rem; }
+pre.copy { white-space: pre-wrap; user-select: all; text-align: left; width: 100%; padding: 12px; border: 1px solid var(--color-border-default); border-radius: 6px; background: var(--color-bg-surface); font-size: 0.8125rem; line-height: 1.25rem; }
+
+@media (max-width: 900px) {
+  body { padding-bottom: 24px; }
+  .tray { position: static; margin-top: 24px; border: 1px solid var(--color-border-default); border-radius: 8px; }
+  .tray-in { grid-template-columns: 1fr; }
+  .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .save { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .status { max-width: none; }
+  .bar { position: static; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header class="head">
+    <div class="brand">
+      <img class="logo-light" src="logo-color.png" alt="HCT">
+      <img class="logo-dark" src="logo-white.png" alt="" aria-hidden="true">
+    </div>
+    <h1>보고서 양식 선택</h1>
+    <p class="lead">회사 보고서 템플릿의 양식들이다. 미리보기는 실제 견본을 엔진으로 만든 화면. 하나를 고르고 제목 · 대상 · 형식을 정해 「선택 완료」를 누르면 에이전트가 그 양식으로 보고서를 만든다.</p>
+    <ol class="steps">
+      <li><b>1</b>미리보기로 양식 확인</li>
+      <li><b>2</b>양식 하나 선택</li>
+      <li><b>3</b>아래 패널에서 제목 · 대상 · 형식</li>
+      <li><b>4</b>선택 완료</li>
+    </ol>
+  </header>
+
+  <div class="bar" role="toolbar" aria-label="묶음 필터">
+    <span id="chips" style="display:contents"></span>
+    <span class="count" id="count"></span>
+  </div>
+
+  <main id="groups"></main>
+</div>
+
+<aside class="tray" id="tray" aria-label="선택 패널">
+  <div class="tray-in">
+    <div class="picked">
+      <span class="lbl">고른 양식</span>
+      <strong id="pickedName">아직 없음</strong>
+      <span class="lbl" id="pickedMeta"></span>
+    </div>
+    <div class="fields">
+      <label class="wide">보고서 제목 · 주제
+        <input class="hct-input" id="f-title" type="text" placeholder="예: 2027년 사업계획 · 3분기 실적 보고"></label>
+      <label>보고 대상
+        <select class="hct-input" id="f-audience"></select></label>
+      <label>분량
+        <input class="hct-input" id="f-length" type="text" placeholder="양식 기본"></label>
+      <div class="full" style="display:flex;flex-direction:column;gap:2px">
+        <span class="lbl">출력 형식</span>
+        <div class="fmts" id="f-formats"><span class="lbl">양식을 먼저 고른다</span></div>
+      </div>
+      <label class="full">꼭 들어갈 내용 · 메모
+        <textarea class="hct-input" id="f-memo" rows="1" placeholder="예: 매출 · 인원 현황 포함, 결론은 투자 승인 요청"></textarea></label>
+    </div>
+    <div class="save">
+      <button class="hct-btn hct-btn--primary hct-btn--lg" id="saveBtn" type="button" disabled>선택 완료</button>
+      <button class="hct-btn hct-btn--sm" id="copyBtn" type="button" disabled>요약 복사</button>
+      <button class="hct-btn hct-btn--ghost hct-btn--sm" id="cancelBtn" type="button">고르지 않고 닫기</button>
+      <span class="status" id="status" role="status"></span>
+    </div>
+  </div>
+</aside>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <div class="hct-modal hct-modal--xl viewer">
+    <div class="hct-modal__head">
+      <h2 class="hct-modal__title" id="dlgTitle"></h2>
+      <button class="hct-btn hct-btn--ghost hct-btn--sm" id="dlgClose" type="button">닫기</button>
+    </div>
+    <div class="hct-modal__body">
+      <div class="stage"><img id="dlgImg" alt=""></div>
+      <div class="strip" id="dlgStrip" aria-label="쪽 고르기"></div>
+      <div class="viewer-foot">
+        <p id="dlgSub"></p>
+        <button class="hct-btn hct-btn--primary" id="dlgPick" type="button">이 양식 선택</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script type="application/json" id="hct-catalog">{"groups":["발표 보고","문서 보고","현황 관리","대외 제출"],"picks":[{"id":"deck-h","group":"발표 보고","purpose":"present","kind":"deck","style":"h","name":"발표 덱 · H 사선 패널형","badge":"기본","summary":"깊은 코발트 사선 패널 · 머리 탭 · 큰 수치. 가장 많이 쓰는 기본 발표 양식","fits":"경영 보고, 사업계획, 월간·주간 보고, 제안, 프로젝트 보고","pages":"8~20장","formats":["html","pdf","pptx"],"default":["html","pdf"],"shots":[1,3,7,10]},{"id":"deck-a","group":"발표 보고","purpose":"present","kind":"deck","style":"a","name":"발표 덱 · A 프레임형","badge":"","summary":"얇은 프레임과 밝은 지면. 차분하고 정돈된 인상의 발표 양식","fits":"교육, 설명회, 기술 검토, 내부 공유","pages":"8~20장","formats":["html","pdf","pptx"],"default":["html","pdf"],"shots":[1,3,7,10]},{"id":"doc-report","group":"문서 보고","purpose":"document","kind":"report","name":"사내 보고서 (A4)","badge":"","summary":"요약 · 지표 · 실적 · 리스크 · 요청 · 결재란을 갖춘 결재용 문서","fits":"업무 보고, 실적 보고, 검토 보고, 결재 문서","pages":"2~6쪽","formats":["pdf","html","docx"],"default":["pdf","docx"],"shots":[1,2]},{"id":"doc-minutes","group":"문서 보고","purpose":"document","kind":"minutes","name":"회의록 (A4)","badge":"","summary":"안건 · 논의 · 결정 · 액션아이템(담당 · 기한)","fits":"정기 회의, 프로젝트 회의, 고객 미팅","pages":"1~3쪽","formats":["pdf","html","docx"],"default":["pdf","docx"],"shots":[1,2]},{"id":"doc-plan","group":"문서 보고","purpose":"document","kind":"plan","name":"종합 계획서 (A4)","badge":"","summary":"표지 · 목차 · 장 구성의 긴 문서. 연간 계획 · 사업 계획서","fits":"연간 계획, 사업 계획서, 종합 보고서","pages":"10~25쪽","formats":["pdf","html","docx"],"default":["pdf","docx"],"shots":[1,2,4]},{"id":"doc-policy","group":"문서 보고","purpose":"document","kind":"policy","name":"규정 · 사규 (A4)","badge":"","summary":"조 · 항 · 호 체계와 개정 이력 · 결재란","fits":"사규 제정 · 개정, 업무 기준, 지침","pages":"2~10쪽","formats":["pdf","html","docx"],"default":["pdf","docx"],"shots":[1,2]},{"id":"doc-manual","group":"문서 보고","purpose":"document","kind":"manual","name":"매뉴얼 · 가이드 (A4)","badge":"","summary":"목차 · 단계별 절차 · 화면 캡처 자리","fits":"업무 매뉴얼, 사용 가이드, 온보딩 자료","pages":"3~15쪽","formats":["pdf","html","docx"],"default":["pdf","docx"],"shots":[1,2]},{"id":"doc-notice","group":"문서 보고","purpose":"document","kind":"notice","name":"공지 (A4 1쪽)","badge":"","summary":"제목 · 요지 · 세부 · 문의처를 한 쪽에","fits":"사내 공지, 안내문, 일정 알림","pages":"1쪽","formats":["pdf","html","docx"],"default":["pdf"],"shots":[1]},{"id":"board-manage","group":"현황 관리","purpose":"board","kind":"manage","name":"관리보드 (웹)","badge":"","summary":"과제 · 지표 · 일정을 화면에서 고쳐 가며 보는 현황판","fits":"과제 현황판, 프로젝트 관리, 점검표, 대시보드","pages":"화면 1개","formats":["html"],"default":["html"],"shots":[1]},{"id":"fcc-a","group":"대외 제출","purpose":"external","kind":"a","name":"FCC/KC 인증 보고 · 경영 요약","badge":"","summary":"결정 · 승인용 요약 보고","fits":"인증 결과 보고, 고객 제출 요약","pages":"2~4쪽","formats":["pdf","html"],"default":["pdf"],"shots":[1,2]},{"id":"fcc-b","group":"대외 제출","purpose":"external","kind":"b","name":"FCC/KC 인증 보고 · 분석 대시보드","badge":"","summary":"측정 수치 비교 · 추이 중심","fits":"측정 결과 분석, 기술 검토","pages":"3~6쪽","formats":["pdf","html"],"default":["pdf"],"shots":[1,2]},{"id":"fcc-c","group":"대외 제출","purpose":"external","kind":"c","name":"FCC/KC 인증 보고 · 근거 자료집","badge":"","summary":"재현 · 감사 대응용 근거 묶음","fits":"감사 대응, 재현 자료, 상세 근거","pages":"5쪽 이상","formats":["pdf","html"],"default":["pdf"],"shots":[1,2]}],"fields":{"title":"보고서 제목 · 주제","audience":"보고 대상","length":"분량","formats":"출력 형식","memo":"꼭 들어갈 내용 · 메모"},"audiences":["경영진","팀 · 부서","전사 공유","고객 · 외부","교육 대상"],"formatNames":{"html":"HTML(브라우저 · 발표)","pdf":"PDF(배포 · 인쇄)","pptx":"PowerPoint","docx":"Word(고쳐 쓸 판)"}}</script>
+<script>
+(() => {
+  const CAT = JSON.parse(document.getElementById("hct-catalog").textContent);
+  const PICKS = CAT.picks || [];
+  const $ = (id) => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  const TOKEN = params.get("t") || "";
+  const SERVER = location.protocol.startsWith("http") && TOKEN !== "";
+  const state = { group: null, pick: null };
+
+  function el(tag, attrs = {}, ...kids) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else n.setAttribute(k, v);
+    }
+    for (const c of kids) if (c != null) n.append(c);
+    return n;
+  }
+  const shotCount = (p) => p.purpose === "board" ? 1 : p.shots.length;
+  const img = (p, i) => `img/${p.id}-${i}.webp`;
+
+  function renderChips() {
+    const box = $("chips"); box.textContent = "";
+    const mk = (label, g) => {
+      const b = el("button", { class: "chip", type: "button", "aria-pressed": String(state.group === g), text: label });
+      b.onclick = () => { state.group = state.group === g ? null : g; renderChips(); renderGroups(); };
+      box.append(b);
+    };
+    mk("전체", null);
+    for (const g of CAT.groups) mk(g, g);
+  }
+
+  function card(p) {
+    const sel = state.pick && state.pick.id === p.id;
+    const n = shotCount(p);
+    const thumb = el("button", { class: "thumb", type: "button", "aria-label": `${p.name} 미리보기 ${n}쪽` },
+      el("img", { src: img(p, 1), alt: `${p.name} 견본 첫 화면`, loading: "lazy" }),
+      n > 1 ? el("span", { class: "more", text: `${n}쪽 보기` }) : null);
+    thumb.onclick = () => openViewer(p);
+    const top = el("div", { class: "top" }, el("h3", { class: "name", text: p.name }),
+      p.badge ? el("span", { class: "hct-badge hct-badge--info", text: p.badge }) : null);
+    const dl = el("dl", {},
+      el("dt", { text: "어울림" }), el("dd", { text: p.fits }),
+      el("dt", { text: "분량" }), el("dd", { text: p.pages }),
+      el("dt", { text: "형식" }), el("dd", { text: p.formats.map((f) => f.toUpperCase()).join(" · ") }));
+    const pick = el("button", { class: "hct-btn pick", type: "button", "aria-pressed": String(sel), text: sel ? "선택됨" : "이 양식 선택" });
+    pick.onclick = () => choose(p);
+    const look = el("button", { class: "hct-btn hct-btn--ghost", type: "button", text: "미리보기" });
+    look.onclick = () => openViewer(p);
+    return el("article", { class: "card" + (sel ? " sel" : ""), "data-id": p.id }, thumb,
+      el("div", { class: "body" }, top, el("p", { class: "summary", text: p.summary }), dl,
+        el("div", { class: "acts" }, pick, look)));
+  }
+
+  function renderGroups() {
+    const box = $("groups"); box.textContent = "";
+    let shown = 0;
+    for (const g of CAT.groups) {
+      if (state.group && state.group !== g) continue;
+      const list = PICKS.filter((p) => p.group === g);
+      if (!list.length) continue;
+      shown += list.length;
+      box.append(el("h2", { class: "group-title", text: g }), el("div", { class: "grid" }, ...list.map(card)));
+    }
+    $("count").textContent = `${shown} / ${PICKS.length}종`;
+  }
+
+  function choose(p) {
+    state.pick = state.pick && state.pick.id === p.id ? null : p;
+    renderGroups(); renderTray();
+  }
+
+  function renderTray() {
+    const p = state.pick;
+    $("pickedName").textContent = p ? p.name : "아직 없음";
+    $("pickedMeta").textContent = p ? `${p.group} · ${p.pages}` : "";
+    $("f-length").placeholder = p ? p.pages : "양식 기본";
+    const box = $("f-formats"); box.textContent = "";
+    if (!p) box.append(el("span", { class: "lbl", text: "양식을 먼저 고른다" }));
+    else for (const f of p.formats) {
+      const cb = el("input", { type: "checkbox", value: f });
+      cb.checked = p.default.includes(f);
+      box.append(el("label", {}, cb, (CAT.formatNames && CAT.formatNames[f]) || f.toUpperCase()));
+    }
+    $("saveBtn").disabled = !p; $("copyBtn").disabled = !p;
+  }
+
+  function collect() {
+    const p = state.pick;
+    const formats = [...document.querySelectorAll("#f-formats input:checked")].map((x) => x.value);
+    return {
+      id: p.id, name: p.name, purpose: p.purpose, kind: p.kind, style: p.style || null,
+      title: $("f-title").value.trim(), audience: $("f-audience").value,
+      length: $("f-length").value.trim() || p.pages,
+      formats: formats.length ? formats : p.default.slice(),
+      memo: $("f-memo").value.trim(),
+    };
+  }
+
+  function summary(s) {
+    return ["[보고서 양식 선택]",
+      `양식: ${s.name} (id ${s.id})`,
+      s.title ? `제목 · 주제: ${s.title}` : null,
+      `보고 대상: ${s.audience} · 분량: ${s.length}`,
+      `출력 형식: ${s.formats.join(", ")}`,
+      s.memo ? `메모: ${s.memo}` : null].filter(Boolean).join("\n");
+  }
+
+  function status(t, err = false) { const s = $("status"); s.textContent = t; s.className = "status" + (err ? " err" : ""); }
+
+  async function post(path, body) {
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(Object.assign({ token: TOKEN }, body)) });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }
+
+  function finish(title, text, copy) {
+    $("tray").remove();
+    const box = $("app"); box.textContent = "";
+    box.append(el("div", { class: "done" },
+      el("h1", { text: title }), el("p", { class: "lead", text: text }),
+      copy ? el("pre", { class: "copy", text: copy }) : null));
+  }
+
+  $("saveBtn").onclick = async () => {
+    const s = collect();
+    if (!SERVER) {   // 파일로 연 경우 — 에이전트에게 붙여 넣을 요약을 보인다
+      const t = summary(s);
+      try { await navigator.clipboard.writeText(t); } catch (e) { /* 막히면 아래 상자에서 직접 복사 */ }
+      finish("선택 요약", "아래 내용을 에이전트 대화창에 붙여 넣는다(클립보드에 복사를 시도했다).", t);
+      return;
+    }
+    $("saveBtn").disabled = true; status("저장 중…");
+    try {
+      await post("/api/select", { selection: s });
+      finish("선택 완료", `「${s.name}」 — 에이전트가 이 양식으로 보고서를 만든다. 이 창은 닫아도 된다.`, summary(s));
+    } catch (e) {
+      status("저장 실패 — 「요약 복사」 후 대화창에 붙여 넣는다", true);
+      $("saveBtn").disabled = false;
+    }
+  };
+  $("copyBtn").onclick = async () => {
+    const t = summary(collect());
+    try { await navigator.clipboard.writeText(t); status("요약 복사 완료 — 대화창에 붙여 넣는다"); }
+    catch (e) { status("복사가 막혔다 — 「선택 완료」 화면의 상자에서 직접 복사", true); }
+  };
+  $("cancelBtn").onclick = async () => {
+    if (SERVER) { try { await post("/api/cancel", {}); } catch (e) { /* 서버가 이미 닫혔으면 그대로 */ } }
+    finish("선택하지 않음", "에이전트에게 원하는 양식을 글로 알려 주면 된다. 이 창은 닫아도 된다.");
+  };
+
+  // 미리보기
+  let cur = null, idx = 1;
+  function show(i) {
+    idx = i;
+    $("dlgImg").src = img(cur, i);
+    $("dlgImg").alt = `${cur.name} 견본 ${i}쪽`;
+    for (const b of $("dlgStrip").children) b.setAttribute("aria-current", String(+b.dataset.i === i));
+  }
+  function openViewer(p) {
+    cur = p;
+    $("dlgTitle").textContent = p.name;
+    $("dlgSub").textContent = `${p.summary} · ${p.pages}`;
+    const strip = $("dlgStrip"); strip.textContent = "";
+    for (let i = 1; i <= shotCount(p); i++) {
+      const b = el("button", { type: "button", "data-i": String(i), "aria-label": `${i}쪽` }, el("img", { src: img(p, i), alt: "" }));
+      b.onclick = () => show(i);
+      strip.append(b);
+    }
+    strip.hidden = shotCount(p) < 2;
+    syncPick(); show(1);
+    if (!$("dlg").open) $("dlg").showModal();
+  }
+  function syncPick() { const on = state.pick && cur && state.pick.id === cur.id; $("dlgPick").textContent = on ? "선택됨 · 해제" : "이 양식 선택"; }
+  $("dlgClose").onclick = () => $("dlg").close();
+  $("dlg").addEventListener("click", (e) => { if (e.target === $("dlg")) $("dlg").close(); });
+  $("dlgPick").onclick = () => { choose(cur); syncPick(); if (state.pick) $("dlg").close(); };
+  $("dlg").addEventListener("keydown", (e) => {
+    if (!cur) return;
+    if (e.key === "ArrowRight" && idx < shotCount(cur)) show(idx + 1);
+    if (e.key === "ArrowLeft" && idx > 1) show(idx - 1);
+  });
+
+  for (const a of CAT.audiences || []) $("f-audience").append(el("option", { text: a }));
+  if (!SERVER) status("파일로 열었다 — 「선택 완료」가 요약을 보여 준다");
+  renderChips(); renderGroups(); renderTray();
+  window.hctPicker = { choose: (id) => { const p = PICKS.find((x) => x.id === id); if (p) choose(p); } };
+})();
+</script>
+</body>
+</html>

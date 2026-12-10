@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """HCT 회사 보고서 — 한 줄 명령. 에이전트는 이것 하나만 부르면 된다.
 
+    python3 <스킬>/scripts/hct.py pick                          # 양식 선택판 — 브라우저에 미리보기 창 → 고른 결과 JSON
     python3 <스킬>/scripts/hct.py formats                       # 목적 × 형식 표 (무엇을 어떤 형식으로 만들 수 있나)
     python3 <스킬>/scripts/hct.py new present  decks-out/보고서   # 새 보고서 뼈대 — 발표 보고(덱)
     python3 <스킬>/scripts/hct.py new document decks-out/보고서 --kind report   # 문서 보고(A4)
@@ -222,8 +223,14 @@ def cmd_new(a):
         src = os.path.join(SKILL, "examples", "standard")
         for fn in ("deck.yaml", "slides.html", "evidence.json"):
             shutil.copy(os.path.join(src, fn), dst)
-        # 시각 스타일은 적지 않는다 — 적지 않으면 H(사선 패널형 · 기본). A 가 필요하면 deck.yaml 에 style: a
-        made = "deck.yaml(스타일 H 기본) · slides.html · evidence.json"
+        # 시각 스타일 — 적지 않으면 H(사선 패널형 · 기본). --style a 면 deck.yaml 에 style: a 를 적는다
+        style = (a.style or "h").lower()
+        if style not in ("h", "a"):
+            sys.exit(f"스타일을 모른다: {style} — h(기본) · a")
+        if style != "h":
+            with open(os.path.join(dst, "deck.yaml"), "a", encoding="utf-8") as f:
+                f.write(f"\nstyle: {style}                            # 시각 스타일 — hct.py new --style 로 정함\n")
+        made = f"deck.yaml(스타일 {style.upper()}{' 기본' if style == 'h' else ''}) · slides.html · evidence.json"
     else:
         kinds = {"document": DOC_KINDS, "board": BOARD_KINDS, "external": FCC_KINDS}[a.purpose]
         kind = a.kind or next(iter(kinds))
@@ -437,6 +444,7 @@ def main():
     s.add_argument("purpose", choices=list(PURPOSES))
     s.add_argument("dir")
     s.add_argument("--kind", help="종류 — formats 의 「종류」 참고")
+    s.add_argument("--style", help="발표 덱 시각 스타일 — h(기본 · 사선 패널형) · a(프레임형)")
     s = sub.add_parser("build", help="원본 → 형식들 → 검사")
     s.add_argument("src", help="new 로 만든 폴더(또는 deck.yaml · HTML 원본)")
     s.add_argument("--formats", help="쉼표로 — html,pdf,pptx,docx,xlsx. 없으면 그 목적의 기본 형식")
@@ -452,6 +460,8 @@ def main():
     s.add_argument("--html", help=".docx 를 검사할 때 대조할 원본 HTML")
     import hct_api                                 # 외부 프로그램용 규격(JSON) — version · capabilities · generate …
     api = hct_api.add_parsers(sub)
+    import hct_pick                                # 양식 선택판 — 로컬 브라우저 창
+    cmd_pick = hct_pick.add_parser(sub)
     a = ap.parse_args()
     if a.cmd in api:
         try:
@@ -459,6 +469,8 @@ def main():
         except Exception as e:                     # 규격: 표준 출력은 언제나 JSON 하나
             return hct_api.emit(hct_api.result(False, errors=[hct_api.err("E_INTERNAL", a.cmd, f"{type(e).__name__}: {e}")]),
                                 hct_api.EXIT["internal"])
+    if a.cmd == "pick":
+        return cmd_pick(a)
     return {"formats": cmd_formats, "new": cmd_new, "build": cmd_build, "check": cmd_check, "form": cmd_form}[a.cmd](a)
 
 
