@@ -238,17 +238,17 @@ def patch_readme(out):
 
 
 def stamp_version(out):
-    """공개본은 비공개본과 다른 판번호를 쓴다.
+    """공개본은 원본과 같은 판번호를 쓴다(1.61.1 부터 — 전에는 공개본 배포 횟수를 따로 셌다).
 
-    비공개본이 1.41.0 일 때 공개본이 1.1.0 인 것은 어긋난 것이 아니다 —
-    공개본은 자기 배포 이력을 따로 센다. 대신 VERSION 과 CHANGELOG 가
-    어긋나면 받는 사람이 자기 판을 확인할 곳이 없어지므로 여기서 막는다."""
-    ver = open(os.path.join(ROOT, "public", "VERSION"), encoding="utf-8").read().strip()
+    판은 원본 plugin.json 하나에서 온다. 공개본 변경 기록(public/overlay/CHANGELOG.md)에 그 판 항목이 없으면
+    받는 사람이 자기 판을 확인할 곳이 없어지므로 여기서 막는다."""
+    plug = os.path.join(out, ".claude", "skills", "blue-report", ".claude-plugin", "plugin.json")
+    ver = json.load(open(plug, encoding="utf-8"))["version"]
     chg = open(os.path.join(out, "CHANGELOG.md"), encoding="utf-8").read()
     if f"## {ver}" not in chg:
         raise SystemExit(
-            f"오류: public/VERSION 은 {ver} 인데 public/overlay/CHANGELOG.md 에\n"
-            f"      '## {ver}' 항목이 없다. 판올림 기록을 먼저 적는다.")
+            f"오류: 원본 판은 {ver} 인데 public/overlay/CHANGELOG.md 에\n"
+            f"      '## {ver}' 항목이 없다. 공개본 판올림 기록을 먼저 적는다.")
 
     p = os.path.join(out, ".claude", "skills", "blue-report", ".claude-plugin", "plugin.json")
     d = json.load(open(p, encoding="utf-8"))

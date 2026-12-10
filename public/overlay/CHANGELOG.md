@@ -14,12 +14,10 @@ claude plugin marketplace update blue-tools   # 최신판 받기
 
 ---
 
-## 1.13.1 — 2026-12-10
+## 1.61.1 — 2026-12-10
 
-- 점검(CI) — 저장소 점검 러너를 `ubuntu-24.04` 로 고정(26.04 새 이미지에서 Playwright 시스템 패키지 설치가 실패).
-  설치본 `skills/hct-report/pptx/package-lock.json` 이 빠져 「설치본이 원본과 다르다」로 실패하던 것을 바로잡았다.
-
-## 1.13.0 — 2026-12-10
+**판번호를 원본과 맞췄다.** 이 판부터 공개본 판번호는 원본(`hct-report-template`)과 같다 — 1.12.0 다음이 1.61.1 이다.
+같은 날 1.13.0 · 1.13.1 로 잠깐 냈던 판도 이 내용이다.
 
 **본문만 쓰고 빌드가 틀을 씌운다 · 스타일 H · 자동 배치 · 양식 선택판.** 1.12.0 이후 원본의 변경을 모았다.
 
@@ -43,6 +41,10 @@ A4 문서 · 보드
   (발표 덱 H · A, A4 사내 보고서 · 회의록 · 긴 문서 · 공지, 관리보드)을 띄우고 고른 결과(JSON)로 만든다. 화면이 없으면 `--list`.
 - 외부 프로그램 연동 규격 — `hct.py version · capabilities · generate · validate · export`(JSON · `schemas/`) · `manifest.json` ·
   독립 배포 패키지(`scripts/build_package.py`, SHA-256 무결성 · 오프라인). 문서 `docs/METIS_INTEGRATION.md`.
+
+점검(CI)
+- 저장소 점검 러너를 `ubuntu-24.04` 로 고정(26.04 새 이미지에서 Playwright 시스템 패키지 설치가 실패).
+  설치본 `skills/hct-report/pptx/package-lock.json` 이 빠져 「설치본이 원본과 다르다」로 실패하던 것을 바로잡았다.
 
 ## 1.12.0 — 2026-10-21
 

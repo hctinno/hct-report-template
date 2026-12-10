@@ -21,12 +21,13 @@
 | `config.py` | 제외·이름변경·덮어쓰기 목록과 치환표 여섯 벌, 유출 검사 패턴 |
 | `overlay/` | 공개본 전용으로 손수 쓴 파일. 그대로 덮어쓴다 |
 | `brand-sample/` | 중립 견본 브랜드. 공개본의 `brand/sample/` 로 들어간다 |
-| `VERSION` | 공개본 판번호. 비공개본과 따로 센다 |
 
 ## 판올림 절차
 
-1. `public/VERSION` 을 올린다
-2. `public/overlay/CHANGELOG.md` 에 그 판번호로 항목을 적는다
+공개본 판번호는 원본과 같다 — 원본 `plugin.json` 의 `version` 을 그대로 쓴다(1.61.1 부터. 전에는 `public/VERSION` 으로 따로 셌다).
+
+1. 원본 판(`.claude/skills/blue-report/.claude-plugin/plugin.json`)을 확인한다
+2. `public/overlay/CHANGELOG.md` 에 그 판번호로 항목을 적는다 — 지난 공개본 뒤 원본 변경을 모아서
    (없으면 스크립트가 거부한다 — 받는 사람이 자기 판을 확인할 곳이 없어지므로)
 3. 빌드하고 결과를 본다
 
