@@ -14,6 +14,31 @@ claude plugin marketplace update blue-tools   # 최신판 받기
 
 ---
 
+## 1.13.0 — 2026-12-10
+
+**본문만 쓰고 빌드가 틀을 씌운다 · 스타일 H · 자동 배치 · 양식 선택판.** 1.12.0 이후 원본의 변경을 모았다.
+
+발표 덱 만들기
+- `scripts/build_deck.py` — 조립 목록(`deck.yaml`: 표지 정보 · 장 순서 · 마무리 · 부록) + 본문(`slides.html`: 장마다 `<section id>`)만 쓰면
+  머리띠 · 꼬리띠 · 쪽번호 · 로고 · 워터마크 · 진행선 · 표지 · 목차 · 장 간지 · 마무리를 빌드가 단다. `catalog:<id>` · `patterns:<id>` 로 라이브러리 장을 부른다.
+  `--pptx` 로 같은 HTML 에서 PowerPoint 도. 견본 `examples/standard/` · `examples/showcase/`.
+- 짜임 카드 `LAYOUTS.md` · 부품 카드 `COMPONENTS.md` — 원본에서 생성(`scripts/build_cards.py`).
+- 시각 스타일 둘 — **H 사선 패널형(기본)** · A 프레임형. 조립 목록 `style:` 한 줄로 고르고 본문 HTML 은 같다. 보고 순서(목차) · 마무리 장 새 디자인.
+- **자동 밀도 · 배치** — 빌드가 덱을 그려 장마다 본문 점유율 · 빈자리 · 넘침을 재고 밀도 · 세로 배치(`data-fit`)를 정한다(`scripts/layout_fit.py`).
+  `check_live.py` 31번 본문 균형(주의).
+
+A4 문서 · 보드
+- 양식 정의 파일 하나(`forms/<id>.json`)를 HTML · PDF · Word 가 함께 읽는다. 공식 문서 양식(명조 본문 · 두 줄 선 머리말)이 기본.
+- A4 문서를 Word(.docx)로도 — HTML 원본 하나에서 뽑는다. 사내 보고서 · 종합 계획서 견본. `check_doc.py` 10번 쪽 흐름.
+- 관리보드를 HCT 웹 디자인 템플릿 v2.1.0(`hct-*` 부품)으로.
+
+에이전트 · 외부 프로그램
+- `hct.py` — `formats` · `new` · `build` · `check` 한 줄 명령. 에이전트 스킬 설치본 `skills/hct-report/`(Codex · Goose 등).
+- **양식 선택판** `hct.py pick` — 양식이 정해지지 않은 요청에서 에이전트가 사용자 PC 브라우저(로컬 `127.0.0.1`)에 실제 견본 미리보기 카드 7장
+  (발표 덱 H · A, A4 사내 보고서 · 회의록 · 긴 문서 · 공지, 관리보드)을 띄우고 고른 결과(JSON)로 만든다. 화면이 없으면 `--list`.
+- 외부 프로그램 연동 규격 — `hct.py version · capabilities · generate · validate · export`(JSON · `schemas/`) · `manifest.json` ·
+  독립 배포 패키지(`scripts/build_package.py`, SHA-256 무결성 · 오프라인). 문서 `docs/METIS_INTEGRATION.md`.
+
 ## 1.12.0 — 2026-10-21
 
 **디자인 언어와 패턴첩.** 회사 발표 덱의 색 역할 · 글자 위계 · 배치 문법 · 연출 순서를

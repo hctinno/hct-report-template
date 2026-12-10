@@ -29,15 +29,23 @@
 
 - 답변과 문서는 한국어로 작성한다. 기술 용어, 코드 식별자, 파일 경로, 명령어는 원문을 유지한다.
 - 서브에이전트를 실행할 때는 프롬프트에 "보고는 한국어로 작성한다"를 명시한다.
-- **새 보고서는 기준 덱 `assets/live-standard.html`(`--deck standard`)에서 시작한다.** 표준 지면 모양이
-  그 파일에 다 들어 있다 — 머리띠·꼬리띠·로고·워터마크·진행선·제목 형광 밴드.
-  고르는 양식은 넷이다 — 기준 덱(`standard`) · 부품 카탈로그(`livecatalog`, 재사용·참고) ·
-  회의록(`minutes`) · 관리보드(`manage`). 그 밖은 `assets/archive/` 에 보관했다 — 사용자가 이름을
-  짚거나 PowerPoint 파일이 꼭 필요할 때만 쓴다.
-- **발표 덱은 `.claude/skills/blue-report/DESIGN.md`(디자인 규칙 한 장)를 먼저 읽고 그 규칙으로 판단한다.**
-  기준 덱 · 카탈로그는 틀과 부품이고, 도식 · 움직임은 내용에 맞게 만드는 에이전트가 고른다. 움직임은 절제 —
-  효과는 사용자가 요청할 때만 `.claude/skills/blue-report/MOTION.md`(효과 라이브러리)에서 고른다
-  (`check_live.py` 30번 — 장마다 등장 3종 · 반복 2종 넘으면 주의).
+- **새 보고서는 본문만 쓰고 빌드가 틀을 씌운다.** `deck.yaml`(표지 정보 · 장 순서 · 장 id · 마무리 · 부록) +
+  `slides.html`(장마다 `<section id>` 본문만) → `scripts/build_deck.py <deck.yaml> --brand brand/hct/brand.json
+  --single-file -o decks-out/…`. PowerPoint 도 필요하면 `--pptx decks-out/….pptx` — 같은 HTML 에서 뽑는다.
+  머리띠·꼬리띠·쪽번호·로고·워터마크·폰트·진행선·발표 기능, 표지·목차·장 간지·마무리·부록 간지는 빌드가 만든다 —
+  직접 쓰지 않는다. 견본은 `examples/standard/` · `examples/showcase/`. 라이브러리 장은 `catalog:<id>` · `patterns:<id>` 로 부른다.
+  기준 덱 `live-standard.html` 을 복사하는 옛 방식은 예비로만 쓴다. 고르는 양식은 넷이다 — 기준 덱(`standard`) ·
+  부품 카탈로그(`livecatalog`) · 회의록(`minutes`) · 관리보드(`manage`). 그 밖은 `assets/archive/` 에 보관했다 —
+  사용자가 이름을 짚거나 PowerPoint 파일이 꼭 필요할 때만 쓴다.
+- **발표 덱은 `.claude/skills/blue-report/DESIGN.md`(본문 스타일 한 장)를 먼저 읽고 그 규칙으로 짠다.**
+  시각 스타일은 둘 — H 사선 패널형(기본) · A 프레임형. 조립 목록 `style:` 한 줄로 고르고 본문 HTML 은 같다.
+  장 짜임은 `LAYOUTS.md`(짜임 카드), 부품 규격은 `COMPONENTS.md`(부품 카드)에서 고른다 — 둘 다
+  `scripts/build_cards.py` 가 원본에서 만드는 생성 파일이라 손으로 고치지 않는다. 관리보드는 HCT 웹 디자인 템플릿
+  v2.1.0(`hct-*` 부품)으로 짠다. 움직임은 절제 — 효과는 사용자가 요청할 때만 `.claude/skills/blue-report/MOTION.md` 에서
+  고른다(`check_live.py` 30번 — 장마다 등장 3종 · 반복 2종 넘으면 주의).
+- **크기 · 여백 · 넘침은 빌드가 잰다.** `build_deck.py` 가 덱을 그려 보고 장마다 밀도 · 배치(`data-fit`)를 박는다
+  (`scripts/layout_fit.py` · `DESIGN.md` 「4-1」). 본문을 쓰는 쪽은 짜임을 고른다 — `check_live.py` 31번(본문 균형)
+  주의가 남으면 상자를 늘리지 말고 짜임을 바꾼다.
 - **고정 영역과 자유 영역을 나눈다.** 머리띠·꼬리띠·쪽번호·로고·워터마크·진행선·제목 형광 밴드·
   조작판·발표 엔진은 기준 덱 그대로 둔다. 본문(`.bl-bd` 안 제목 아래)은 **내용에 맞게 짠다** — 카탈로그
   부품을 그대로 쓰거나 고쳐 쓰고, 맞는 것이 없으면 장 안 `<style data-own>` 으로 새 도식·레이아웃·
@@ -46,7 +54,11 @@
   (`check_live.py` 29번이 글·표뿐인 장이 내용 장의 절반을 넘으면 주의를 낸다).
 - 보관한 고정 지면 덱·A4 문서·웹 보드는 지금처럼 견본을 복사해 내용만 바꾼다.
 - 덱 내용은 `assets/archive/deck-*.html` 과 `pptx/content.js` 두 곳에 있다. HTML 이 기준이며 고칠 때 두 곳을 함께 고친다. 합치지 않기로 했고, 갈라짐은 `scripts/check_content_sync.py` 가 잡는다.
-- 용도가 분명하지 않으면 임의로 고르지 말고 사용자에게 먼저 묻는다. 덱·A4 문서·웹 보드는 지면도 글자 하한도 검사기도 서로 달라 바꿔 쓸 수 없다.
+- 용도가 분명하지 않으면 임의로 고르지 말고 사용자에게 먼저 묻는다 — 화면이 있으면 양식 선택판(`hct.py pick`, 실제 견본
+  미리보기 카드)을 띄우고, 없으면(`no-display`) `hct.py pick --list` 목록으로 묻는다. 덱·A4 문서·웹 보드는 지면도 글자 하한도
+  검사기도 서로 달라 바꿔 쓸 수 없다.
+- **외부 프로그램 연동은 `docs/METIS_INTEGRATION.md`.** `hct.py version · capabilities · generate · validate · export` 가
+  JSON 규격(`schemas/`)이고, `scripts/build_package.py` 가 독립 배포 패키지를 만든다.
 - **산출물은 반드시 `apply_brand.py` 를 거친다.** `assets/` 의 견본은 로고 자리가
   「COMPANY NAME」으로 비어 있다 — 복사해 내용만 바꾸고 끝내면 로고도 워터마크도
   없는 덱이 나온다. `--single-file` 을 붙이면 CSS·폰트·로고가 한 파일에 박힌다.
@@ -76,7 +88,8 @@
 - 데이터 마크는 배경 대비 2:1 이상. 밝은 지면에 `--br-soft-*` 를 쓰지 않는다.
 - 브랜드 마크는 모든 슬라이드 우측 상단. 그 여백 띠에 본문을 붙이지 않는다.
 - 기준·라이브 덱은 장마다 머리띠·꼬리띠·쪽번호·로고·워터마크를 단다. `check_live.py` 가 강제한다.
-  머리띠 마크의 `data-on` 은 지면과 **반대**다 — 마크가 앉는 곳은 지면이 아니라 띠이기 때문이다.
+  머리띠 마크의 `data-on` 은 마크가 앉는 면을 따른다 — A 는 띠가 지면과 반대라 **반대**, H 는 띠가 지면색이라 같음,
+  H 의 표지는 오른쪽 패널 위라 `dark`. 빌드가 달고 `check_live.py` 가 같은 규칙으로 본다.
 
 ## 산출물
 
