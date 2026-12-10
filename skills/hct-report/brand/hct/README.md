@@ -43,5 +43,5 @@ python3 .claude/skills/blue-report/scripts/build_deck.py <보고서>/deck.yaml \
 ## 강조색
 
 `blue-report.css` 의 `--br-cobalt` 가 HCT CI 블루 `#0054a4` 다(1.57.0 — 이전 `#2f4a9c`, 그 전 블루 리포트 기본 `#1140d6`).
-스타일 H 의 깊은 면은 `--br-deep` `#08275e` 하나다. 바꿀 일이 생기면 `.claude/skills/blue-report/assets/blue-report.css`
+기본형 스타일(`h`)의 깊은 면은 `--br-deep` `#08275e` 하나다. 바꿀 일이 생기면 `.claude/skills/blue-report/assets/blue-report.css`
 의 해당 줄만 고친다. 슬라이드에는 hex 를 직접 적지 않으므로 그 줄이 전부다(PPT 는 `pptx/tokens.js` 가 같은 파일을 읽는다).

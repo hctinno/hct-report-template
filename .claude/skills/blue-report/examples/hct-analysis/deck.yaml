@@ -1,4 +1,4 @@
-# 실전 견본 — 에이치시티(HCT) 기업 분석. 기본 스타일 H(사선 패널)로 조립한다.
+# 실전 견본 — 에이치시티(HCT) 기업 분석. 기본형(style h · 사선 패널)으로 조립한다.
 #   python3 scripts/build_deck.py examples/hct-analysis/deck.yaml --brand <brand.json> --single-file -o decks-out/hct.html --pptx decks-out/hct.pptx
 # 2026-11 에 공개 자료로 쓴 덱이다. 수치는 출처 칩(evidence.json)의 등급 · 날짜와 함께 읽는다 — 사내 참고용 · 투자 권유 아님.
 # 이 덱이 쓰는 2026-11 부품: 작은 막대(bl-spark) · 아이콘 카드(bl-icards) · 비교 막대(bl-cmpbars) · 직선 연표(bl-tline).

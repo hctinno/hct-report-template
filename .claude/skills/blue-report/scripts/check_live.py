@@ -782,8 +782,8 @@ def check_chrome(html, rep):
         rep.f("bl-sl 장을 찾지 못했다")
         return
 
-    # 시각 스타일(build_deck.py style) — A 는 띠가 지면과 반대 색, H 는 띠가 지면색이다
-    st = re.search(r'<main\b[^>]*\bclass="bl-deck\b[^>]*\bdata-style="([ah])"', html)
+    # 시각 스타일(build_deck.py style) — A 는 띠가 지면과 반대 색, H · D · M 은 띠가 지면색이다
+    st = re.search(r'<main\b[^>]*\bclass="bl-deck\b[^>]*\bdata-style="([ahdm])"', html)
     inverts = not st or st.group(1) == "a"
     style_h = bool(st) and st.group(1) == "h"
     miss_hd, miss_rf, miss_pg, miss_mark, miss_wm, wrong = [], [], [], [], [], []

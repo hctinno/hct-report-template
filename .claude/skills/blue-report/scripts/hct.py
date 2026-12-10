@@ -223,14 +223,15 @@ def cmd_new(a):
         src = os.path.join(SKILL, "examples", "standard")
         for fn in ("deck.yaml", "slides.html", "evidence.json"):
             shutil.copy(os.path.join(src, fn), dst)
-        # 시각 스타일 — 적지 않으면 H(사선 패널형 · 기본). --style a 면 deck.yaml 에 style: a 를 적는다
+        # 시각 스타일 — 적지 않으면 기본형(h). --style a · d · m 이면 deck.yaml 에 style 을 적는다(d · m 은 HTML · PDF 만)
         style = (a.style or "h").lower()
-        if style not in ("h", "a"):
-            sys.exit(f"스타일을 모른다: {style} — h(기본) · a")
+        if style not in ("h", "a", "d", "m"):
+            sys.exit(f"스타일을 모른다: {style} — h(기본형) · a(프레임형) · d(다크형) · m(모노형)")
         if style != "h":
             with open(os.path.join(dst, "deck.yaml"), "a", encoding="utf-8") as f:
                 f.write(f"\nstyle: {style}                            # 시각 스타일 — hct.py new --style 로 정함\n")
-        made = f"deck.yaml(스타일 {style.upper()}{' 기본' if style == 'h' else ''}) · slides.html · evidence.json"
+        sname = {"h": "기본형", "a": "프레임형", "d": "다크형", "m": "모노형"}[style]
+        made = f"deck.yaml(스타일 {sname} · style: {style}) · slides.html · evidence.json"
     else:
         kinds = {"document": DOC_KINDS, "board": BOARD_KINDS, "external": FCC_KINDS}[a.purpose]
         kind = a.kind or next(iter(kinds))
@@ -444,7 +445,7 @@ def main():
     s.add_argument("purpose", choices=list(PURPOSES))
     s.add_argument("dir")
     s.add_argument("--kind", help="종류 — formats 의 「종류」 참고")
-    s.add_argument("--style", help="발표 덱 시각 스타일 — h(기본 · 사선 패널형) · a(프레임형)")
+    s.add_argument("--style", help="발표 덱 시각 스타일 — h(기본형 · 적지 않으면 이것) · a(프레임형) · d(다크형) · m(모노형) — d · m 은 HTML · PDF 만")
     s = sub.add_parser("build", help="원본 → 형식들 → 검사")
     s.add_argument("src", help="new 로 만든 폴더(또는 deck.yaml · HTML 원본)")
     s.add_argument("--formats", help="쉼표로 — html,pdf,pptx,docx,xlsx. 없으면 그 목적의 기본 형식")

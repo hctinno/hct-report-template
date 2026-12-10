@@ -291,6 +291,11 @@ def check_build(log, out_dir):
     std = os.path.join(ex_root, "standard", "deck.yaml")
     if os.path.exists(std):
         runs += [(std, "a")]
+    # 2026-12 확장 스타일 D · M(HTML · PDF 만) — 실전 견본(hct-analysis)으로 조립한다. D 는 모든 장이 어두운 지면이라
+    # 부품 · 맞춤 CSS 의 토큰 짝이 어긋나면 여기서 「보이지 않는 글자」로 잡힌다
+    real = os.path.join(ex_root, "hct-analysis", "deck.yaml")
+    if os.path.exists(real):
+        runs += [(real, s) for s in ("d", "m")]
     for plan, style in runs:
         name = os.path.basename(os.path.dirname(plan)) + (f" · 스타일 {style.upper()}" if style else "")
         label = f"조립 견본 {name}"
