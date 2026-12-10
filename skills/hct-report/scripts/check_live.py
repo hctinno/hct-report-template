@@ -1067,6 +1067,52 @@ def check_balance(path, rep):
               f"(평균 {avg:.0%})")
 
 
+COVER_JS = """() => {
+  const out = [];
+  const box = (e) => { const r = e.getBoundingClientRect(); return r.width && r.height ? r : null; };
+  const hit = (a, b) => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2
+                     && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2;
+  document.querySelectorAll('.bl-sl:is(.bl-sl--cover, .bl-sl--closing, .bl-sl--chapter, .bl-sl--apxdiv)').forEach((s, i) => {
+    const kids = [...s.querySelectorAll(':scope .bl-bd > *')].filter((e) => getComputedStyle(e).visibility !== 'hidden' && box(e));
+    const fixed = [...s.querySelectorAll(':scope > .bl-sig, :scope > .bl-hd')].filter(box);
+    for (const k of kids) for (const f of fixed) {
+      if (hit(box(k), box(f))) out.push({ k: [...document.querySelectorAll('.bl-sl')].indexOf(s) + 1,
+        a: (k.className || k.tagName).toString().split(' ')[0], b: f.className.split(' ')[0] });
+    }
+  });
+  return out;
+}"""
+
+
+def check_cover(path, rep):
+    """32. 구조 장 겹침 — 표지 · 간지 · 마무리의 글(.bl-bd 안)이 발표자 블록(.bl-sig) · 머리띠(.bl-hd)와 겹치지 않는다.
+    스타일마다 표지 배치가 달라 큰 제목 두 줄이면 한 줄 문구가 발표자 블록 위로 내려올 수 있다(1.62.0 다크형 · 모노형)."""
+    chrome = need_browser()
+    if not chrome:
+        rep.w("구조 장 겹침 생략 — 브라우저를 찾지 못했다")
+        return
+    from playwright.sync_api import sync_playwright
+    url = pathlib.Path(path).resolve().as_uri()
+    found = []
+    with sync_playwright() as pw:
+        br = pw.chromium.launch(executable_path=chrome)
+        for w, h in VIEWS:
+            pg = br.new_page(viewport={"width": w, "height": h}, reduced_motion="reduce")
+            pg.goto(url)
+            pg.wait_for_timeout(500)
+            for x in pg.evaluate(COVER_JS):
+                found.append(f"{x['k']:02d}장 {x['a']} ↔ {x['b']} ({w}x{h})")
+            pg.close()
+        br.close()
+    if found:
+        rep.f(f"구조 장 겹침 {len(found)}건 — 표지 · 간지 · 마무리의 글이 발표자 블록 · 머리띠와 겹친다")
+        for x in found[:8]:
+            print(f"        {x}")
+        print("        → 그 스타일의 구조 장 배치(assets/blue-style.css)를 고친다 — 본문 쪽에서 글을 줄여 맞추지 않는다")
+    else:
+        rep.o("구조 장 겹침 — 표지 · 간지 · 마무리의 글이 발표자 블록 · 머리띠와 겹치지 않는다")
+
+
 def check_render(path, rep, shots=None, seen_style=()):
     chrome = need_browser()
     if not chrome:
@@ -1298,6 +1344,7 @@ def main():
     check_motion(html, rep)
     check_render(a.path, rep, a.shots, seen_style=bad)
     check_balance(a.path, rep)
+    check_cover(a.path, rep)
 
     sys.exit(rep.render())
 

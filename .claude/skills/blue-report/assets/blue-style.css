@@ -274,7 +274,8 @@
   --br-mark-mute: var(--br-data-4);
 }
 .bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl { background: var(--br-card) }
-.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl > :is(.bl-hd, .bl-bd, .bl-rf, .bl-sig) { position: relative; z-index: 1 }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl > :is(.bl-hd, .bl-bd, .bl-rf) { position: relative; z-index: 1 }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl > .bl-sig { z-index: 1 }   /* 자리는 기본(오른쪽 아래 · absolute) 그대로 */
 .bl-deck:is([data-style="d"], [data-style="m"]) .bl-hd { border-bottom: 1px solid var(--br-hairline) }
 .bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--dark .bl-hd { border-bottom-color: var(--br-dark-line) }
 .bl-deck:is([data-style="d"], [data-style="m"]) :is(.bl-sl--cover, .bl-sl--chapter, .bl-sl--apxdiv, .bl-sl--closing) .bl-hd { border-bottom-color: transparent }
@@ -356,11 +357,12 @@
 .bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--cover .bl-cover-k {
   display: inline-flex; align-items: center; padding: .6rem 1.4rem; border-radius: var(--bl-r-pill); font-size: 1.5rem
 }
-.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--cover .bl-title { font-size: 6.6rem; font-weight: 800; line-height: 1.06; letter-spacing: -.05em }
-.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--cover .bl-title em { display: block }
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--cover .bl-title { font-size: 6rem; font-weight: 800; line-height: 1.06; letter-spacing: -.05em }
+/* 둘째 줄은 줄바꿈만 넣고 글줄 안에 둔다 — em 을 블록으로 만들면 꼬리표(.bl-tag 「(안)」)가 거대한 빈 줄로 떨어졌다 */
+.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--cover .bl-title em::before { content: "\A"; white-space: pre }
 .bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--cover .bl-cover-rule { display: none }
 .bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--cover .bl-cover-one { margin-top: var(--bl-sp-4) }
-.bl-deck:is([data-style="d"], [data-style="m"]) .bl-sl--cover .bl-sig { right: auto; left: var(--bl-gut); justify-items: start; text-align: left }
+/* 발표자 블록은 오른쪽 아래(기본 자리) — 글이 왼쪽에만 쌓이지 않게. 왼쪽 글과 가로로 떨어져 겹치지 않는다(check_live 32번) */
 
 
 /* ── 다크형(d) ─────────────────────────────────────────────────────────── */
